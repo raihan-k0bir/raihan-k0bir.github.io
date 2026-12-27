@@ -1,20 +1,20 @@
 {
-  "name": "Raihan Kabir",
+  "name": "Raihan Kabir Rifat",
   "shortHandle": "~rkr",
-  "siteTitle": "Raihan Kabir — CS Researcher, Lecturer & Builder",
+  "siteTitle": "Raihan Kabir Rifat",
   "description": "Personal academic website, Distill-inspired technical blog, software projects, publications, events gallery, and ~rkr courseware portal.",
   "url": "https://raihan-k0bir.github.io",
   "designation": "Lecturer in Computer Science & Mathematics",
-  "degrees": "MSc Candidate in Computer Science · BSc in Computer Science & Engineering",
-  "department": "Department of Computer Science & Engineering",
-  "university": "Your University Name (Update via Admin Studio)",
-  "role": "Lecturer in Computer Science & Mathematics · MSc Candidate in CS",
-  "affiliation": "Department of Computer Science & Engineering",
-  "location": "Dhaka, Bangladesh",
-  "address": "Faculty Room, Academic Building, Dhaka, Bangladesh",
-  "phone": "+880 1XXX-XXXXXX (Update via Admin Studio)",
-  "avatar": "/images/avatar.svg",
-  "email": "raihankabir20701004@gmail.com",
+  "degrees": "M.Sc Candidate in Computer Science & Engineering (CU) · BSc in Computer Science & Engineering (CU)",
+  "department": "Department of Computer Science and Mathematics",
+  "university": "Bangladesh Agricultural University",
+  "role": "Lecturer in Computer Science & Mathematics · M.Sc Candidate in CS",
+  "affiliation": "Department of Computer Science and Mathematics",
+  "location": "Mymensingh, Bangladesh",
+  "address": "3rd Floor, Dean Office, Faculty of Agricultural Engineering & Technology, Bangladesh Agricultural University, Mymensingh-2202",
+  "phone": "+880 1997428011",
+  "avatar": "/images/uploads/250476.jpg",
+  "email": "raihan.csm@bau.edu.bd",
   "github": "https://github.com/raihan-k0bir",
   "scholar": "https://scholar.google.com/",
   "scholarId": "",
@@ -22,53 +22,59 @@
   "orcid": "https://orcid.org/",
   "linkedin": "https://www.linkedin.com/",
   "researchInterests": [
-    "Algorithms & Graph Theory",
-    "Machine Learning & Representation Learning",
-    "Formal Methods & Discrete Mathematics",
-    "Systems & Developer Tooling"
+    "Knowledge Graphs & Large Language Models",
+    "Machine Learning & Deep Learning"
   ],
   "bioParagraphs": [
-    "I am a Computer Science graduate currently pursuing my MSc in Computer Science, while serving as a Lecturer in Computer Science and Mathematics. My work sits at the intersection of theoretical foundations, empirical research, and building dependable software.",
+    "I am a Computer Science graduate currently pursuing my M.Sc in Computer Science & Engineering, while serving as a Lecturer in Computer Science and Mathematics. My work sits at the intersection of theoretical foundations, empirical research, and building dependable software.",
     "This site serves as a living index of everything I publish, teach, and build—including ongoing research manuscripts, interactive notes, open-source coding projects, event logs, and MIT OpenCourseWare-style course portals under /~rkr."
   ],
   "officeHours": {
-    "schedule": "Sun & Tue, 2:00 PM – 4:00 PM (or by email appointment)",
-    "location": "Academic Building, Faculty Room (update via Admin Studio)",
+    "schedule": "Sun & Thu, 08:00 PM – 5:00 PM (or by email appointment)",
+    "location": "3rd Floor, Dean Office, Faculty of Agricultural Engineering & Technology, Bangladesh Agricultural University, Mymensingh-2202",
     "note": "Students seeking help with coursework, problem sets, or undergraduate thesis advising are welcome during drop-in hours."
   },
   "teachingPhilosophy": "Computer science and mathematics reinforce each other best when theory is paired with concrete implementation. Every course under ~rkr emphasizes clear proof writing, intuition-first visual explanations, and well-structured programming assignments.",
   "education": [
     {
-      "degree": "MSc in Computer Science",
-      "institution": "Your University Name (Update via Admin Studio)",
+      "degree": "M.Sc in Computer Science & Engineering",
+      "institution": "University of Chittagong",
       "period": "2025 – Present",
-      "detail": "Research focus: Spectral graph methods, algorithmic efficiency, and applied machine learning."
+      "detail": "Research focus: knowledge graph data quality and quality governance."
     },
     {
-      "degree": "BSc in Computer Science & Engineering",
-      "institution": "Your University Name (Update via Admin Studio)",
-      "period": "2020 – 2024",
-      "detail": "Undergraduate thesis on structured graph representations and optimization heuristics."
+      "degree": "B.Sc in Computer Science & Engineering",
+      "institution": "University of Chittagong",
+      "period": "2020 – 2025",
+      "detail": "Undergraduate thesis on building decomposition framework for hybrid scholarly question answering."
     }
   ],
   "appointments": [
     {
       "role": "Lecturer, Computer Science & Mathematics",
-      "institution": "Your University Name (Update via Admin Studio)",
-      "period": "2024 – Present",
-      "detail": "Teaching Design & Analysis of Algorithms, Discrete Mathematics, and Data Structures."
+      "institution": "Bangladesh Agricultural University",
+      "period": "2026 – Present",
+      "detail": "Teaching Designing Compilers, Big Data & Data Mining, Computer Graphics, Digital Image Processing, and Discrete Mathematics"
     },
     {
-      "role": "Graduate Researcher",
-      "institution": "Computing & Mathematical Sciences Group",
-      "period": "2024 – Present",
-      "detail": "Active research in algorithmic graph theory, ML robustness, and reproducible scientific tooling."
+      "role": "M.S. Fellow",
+      "institution": "BDAI - HEAT Sub-Project, University of Chittagong",
+      "period": "2025 – 2026",
+      "detail": "Active research in knowledge graph quality evaluation, governance, and building efficient systems for multi-source heterogeneous question answering."
     }
   ],
   "skills": [
-    { "group": "Languages", "items": "Python, C++, TypeScript, Java, SQL, LaTeX" },
-    { "group": "Research & ML", "items": "PyTorch, NumPy, SciPy, NetworkX, Jupyter, BibTeX" },
-    { "group": "Web & Systems", "items": "Astro, React, Node.js, Linux, Git, Docker, GitHub Actions" },
-    { "group": "Mathematics", "items": "Discrete Math, Linear Algebra, Graph Theory, Probability, Optimization" }
+    {
+      "group": "Languages",
+      "items": "Python, C, C++, TypeScript, Java, SQL, LaTeX"
+    },
+    {
+      "group": "Research & ML",
+      "items": "PyTorch, NumPy, SciPy, Jupyter Notebook"
+    },
+    {
+      "group": "Web & Systems",
+      "items": "React, React Native, Node.js, Linux, Git, Docker, GitHub"
+    }
   ]
 }
