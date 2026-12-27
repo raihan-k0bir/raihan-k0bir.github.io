@@ -12,8 +12,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--text-on-harbor-muted);
   margin-bottom: 1rem;
 }
@@ -37,10 +36,9 @@
 }
 
 .ocw-code-pill {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 0.2rem 0.6rem;
+  padding: 0.2rem 0.62rem;
   border-radius: var(--radius-sm);
   background: rgba(143, 211, 234, 0.16);
   border: 1px solid rgba(143, 211, 234, 0.38);
@@ -48,8 +46,7 @@
 }
 
 .ocw-term-pill {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   color: var(--text-on-harbor-muted);
 }
 
@@ -102,10 +99,10 @@
 }
 
 .ocw-sidebar__heading {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--text-faint);
   padding: 0 0.5rem 0.6rem;
   border-bottom: 1px solid var(--border);
@@ -148,10 +145,10 @@
 .ocw-sidebar__office strong {
   display: block;
   color: var(--text-strong);
-  font-size: 0.76rem;
-  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   margin-bottom: 0.25rem;
 }
 
@@ -193,8 +190,9 @@
 }
 
 .ocw-announcement__date {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--status-announcement-fg);
   white-space: nowrap;
   flex-shrink: 0;
@@ -216,10 +214,10 @@
 .ocw-table th {
   text-align: left;
   padding: 0.68rem 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border);
@@ -242,8 +240,8 @@
 }
 
 .ocw-table__week {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -306,10 +304,10 @@
 }
 
 .ocw-resource-card__type {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--accent);
   margin-bottom: 0.25rem;
 }

@@ -101,11 +101,10 @@ const groups: Array<{ key: CollectionEntry<'projects'>['data']['category']; labe
   }
 
   .paco-group__label {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 500;
+    font-size: 0.78rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--text-faint);
     padding-bottom: 0.65rem;
     border-bottom: 1px solid var(--border);
@@ -150,8 +149,8 @@ const groups: Array<{ key: CollectionEntry<'projects'>['data']['category']; labe
   }
 
   .paco-item__year {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.79rem;
     color: var(--text-faint);
     white-space: nowrap;
   }
@@ -171,14 +170,13 @@ const groups: Array<{ key: CollectionEntry<'projects'>['data']['category']; labe
   }
 
   .paco-item__stack {
-    font-family: var(--font-mono);
-    font-size: 0.73rem;
+    font-size: 0.76rem;
     color: var(--text-faint);
   }
 
   .paco-item__repo {
-    font-family: var(--font-mono);
-    font-size: 0.73rem;
+    font-size: 0.76rem;
+    font-weight: 500;
     color: var(--accent);
     text-decoration: none;
   }

@@ -16,6 +16,6 @@
   <circle cx="180" cy="110" r="3.5" fill="#8fd3ea" fill-opacity="0.55" />
   <circle cx="100" cy="250" r="3.5" fill="#8fd3ea" fill-opacity="0.55" />
   <circle cx="260" cy="250" r="3.5" fill="#8fd3ea" fill-opacity="0.55" />
-  <text x="180" y="198" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="78" fill="#f4f8fb" letter-spacing="2">RK</text>
-  <text x="180" y="294" text-anchor="middle" font-family="monospace" font-size="13" fill="#b9cedb" letter-spacing="4">~RKR</text>
+  <text x="180" y="198" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-weight="600" font-size="72" fill="#f4f8fb" letter-spacing="3">RK</text>
+  <text x="180" y="294" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-weight="500" font-size="13" fill="#b9cedb" letter-spacing="3">~RKR</text>
 </svg>

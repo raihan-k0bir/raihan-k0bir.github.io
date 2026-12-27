@@ -22,7 +22,7 @@ function formatDate(d: Date): string {
   <header class="page-header">
     <div class="container">
       <span class="page-header__eyebrow">Timeline</span>
-      <h1>Milestones, achievements <span class="serif-italic">&amp; awards</span></h1>
+      <h1>Milestones, achievements &amp; awards</h1>
       <p class="page-header__lead">
         A chronological record of academic appointments, publication acceptances, honors, invited talks,
         and personal building milestones.
@@ -98,8 +98,8 @@ function formatDate(d: Date): string {
   }
 
   .timeline-item__date {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
     color: var(--text-faint);
     text-align: right;
     padding-top: 0.15rem;
@@ -146,9 +146,8 @@ function formatDate(d: Date): string {
   }
 
   .timeline-item__org {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--text-faint);
-    font-family: var(--font-mono);
   }
 
   .timeline-item__title {

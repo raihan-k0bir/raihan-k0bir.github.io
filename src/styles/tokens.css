@@ -52,13 +52,12 @@
   --status-announcement-fg: #0c5873;
   --status-announcement-border: #b5dbe8;
 
-  /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+  /* Typography — Distill.pub uniform sans-serif; monospace strictly for code/commands/BibTeX */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Layout & Spacing */
-  --container-max: 920px;
+  --container-max: 960px;
   --container-wide: 1140px;
   --nav-height: 60px;
   --radius-sm: 4px;
@@ -72,59 +71,60 @@
   color-scheme: light;
 }
 
+/* Dark Mode — inspired by al-folio (#1c1c1d charcoal + #2698ba cyan) */
 [data-theme="dark"] {
-  --bg: #0c1821;
-  --bg-subtle: #11222e;
-  --bg-elevated: #172d3c;
-  --bg-harbor: #081219;
-  --bg-harbor-deep: #050c12;
-  --bg-overlay: rgba(3, 8, 13, 0.7);
+  --bg: #1c1c1d;
+  --bg-subtle: #242426;
+  --bg-elevated: #2c2d30;
+  --bg-harbor: #141517;
+  --bg-harbor-deep: #101113;
+  --bg-overlay: rgba(8, 8, 10, 0.74);
 
-  --border: #1f3647;
-  --border-strong: #2e4c61;
+  --border: #36363a;
+  --border-strong: #494a4f;
 
-  --text: #d7e3eb;
-  --text-strong: #f2f7fa;
-  --text-muted: #90a7b6;
-  --text-faint: #677f8f;
-  --text-on-harbor: #f2f7fa;
-  --text-on-harbor-muted: #9eb6c7;
+  --text: #d4d4d8;
+  --text-strong: #f5f5f7;
+  --text-muted: #9e9ea6;
+  --text-faint: #77777f;
+  --text-on-harbor: #f5f5f7;
+  --text-on-harbor-muted: #a8a8b2;
 
-  --accent: #4db8d9;
-  --accent-hover: #7bcde8;
-  --accent-soft: rgba(77, 184, 217, 0.14);
-  --accent-secondary: #89a8e0;
-  --link-underline: #35566b;
+  --accent: #2698ba;
+  --accent-hover: #42b4d6;
+  --accent-soft: rgba(38, 152, 186, 0.16);
+  --accent-secondary: #5fa8d3;
+  --link-underline: #46606b;
 
-  --status-published-bg: rgba(45, 175, 154, 0.16);
-  --status-published-fg: #7ad9c8;
-  --status-published-border: rgba(45, 175, 154, 0.35);
+  --status-published-bg: rgba(38, 166, 154, 0.16);
+  --status-published-fg: #6ee0d2;
+  --status-published-border: rgba(38, 166, 154, 0.34);
 
-  --status-review-bg: rgba(111, 154, 217, 0.16);
-  --status-review-fg: #a2c3f2;
-  --status-review-border: rgba(111, 154, 217, 0.35);
+  --status-review-bg: rgba(95, 168, 211, 0.16);
+  --status-review-fg: #9fd0ec;
+  --status-review-border: rgba(95, 168, 211, 0.34);
 
-  --status-preprint-bg: rgba(144, 167, 182, 0.16);
-  --status-preprint-fg: #c2d4df;
-  --status-preprint-border: rgba(144, 167, 182, 0.32);
+  --status-preprint-bg: rgba(158, 158, 166, 0.16);
+  --status-preprint-fg: #c9c9d1;
+  --status-preprint-border: rgba(158, 158, 166, 0.3);
 
-  --status-progress-bg: rgba(153, 138, 224, 0.16);
-  --status-progress-fg: #c8bef7;
-  --status-progress-border: rgba(153, 138, 224, 0.35);
+  --status-progress-bg: rgba(149, 130, 217, 0.16);
+  --status-progress-fg: #cabcf7;
+  --status-progress-border: rgba(149, 130, 217, 0.34);
 
-  --status-award-bg: rgba(77, 184, 217, 0.16);
-  --status-award-fg: #8dd6ed;
-  --status-award-border: rgba(77, 184, 217, 0.35);
+  --status-award-bg: rgba(38, 152, 186, 0.18);
+  --status-award-fg: #7ad2ec;
+  --status-award-border: rgba(38, 152, 186, 0.38);
 
-  --status-milestone-bg: rgba(144, 167, 182, 0.14);
-  --status-milestone-fg: #bfd2de;
-  --status-milestone-border: rgba(144, 167, 182, 0.28);
+  --status-milestone-bg: rgba(158, 158, 166, 0.14);
+  --status-milestone-fg: #c8c8d0;
+  --status-milestone-border: rgba(158, 158, 166, 0.28);
 
-  --status-announcement-bg: rgba(77, 184, 217, 0.15);
-  --status-announcement-fg: #8dd6ed;
-  --status-announcement-border: rgba(77, 184, 217, 0.32);
+  --status-announcement-bg: rgba(38, 152, 186, 0.15);
+  --status-announcement-fg: #7ad2ec;
+  --status-announcement-border: rgba(38, 152, 186, 0.34);
 
-  --shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-strong);
+  --shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border-strong);
   color-scheme: dark;
 }
 
@@ -150,5 +150,5 @@
 }
 
 [data-theme="dark"] .astro-code {
-  background-color: #0f1e29 !important;
+  background-color: #242426 !important;
 }

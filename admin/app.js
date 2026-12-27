@@ -156,13 +156,21 @@ function renderProfile() {
         <label class="field"><span>Full Name</span><input type="text" id="p-name" value="${esc(p.name)}" /></label>
         <label class="field"><span>Teaching Handle</span><input type="text" id="p-handle" value="${esc(p.shortHandle)}" /></label>
         <label class="field full"><span>Site Title</span><input type="text" id="p-siteTitle" value="${esc(p.siteTitle)}" /></label>
-        <label class="field full"><span>Role Line</span><input type="text" id="p-role" value="${esc(p.role)}" /></label>
-        <label class="field"><span>Affiliation / Department</span><input type="text" id="p-affiliation" value="${esc(p.affiliation)}" /></label>
-        <label class="field"><span>Location</span><input type="text" id="p-location" value="${esc(p.location)}" /></label>
+        <label class="field full"><span>Full Designation / Current Position</span><input type="text" id="p-designation" value="${esc(p.designation)}" /></label>
+        <label class="field full"><span>Degrees</span><input type="text" id="p-degrees" value="${esc(p.degrees)}" /></label>
+        <label class="field"><span>Department</span><input type="text" id="p-department" value="${esc(p.department)}" /></label>
+        <label class="field"><span>University Name</span><input type="text" id="p-university" value="${esc(p.university)}" /></label>
+        <label class="field full"><span>Short Role Line (optional / subtitle)</span><input type="text" id="p-role" value="${esc(p.role)}" /></label>
+        <label class="field"><span>Affiliation</span><input type="text" id="p-affiliation" value="${esc(p.affiliation)}" /></label>
+        <label class="field"><span>Location (City, Country)</span><input type="text" id="p-location" value="${esc(p.location)}" /></label>
+        <label class="field full"><span>Office / Mailing Address</span><input type="text" id="p-address" value="${esc(p.address)}" /></label>
         <label class="field"><span>Email</span><input type="email" id="p-email" value="${esc(p.email)}" /></label>
+        <label class="field"><span>Contact / Phone</span><input type="text" id="p-phone" value="${esc(p.phone)}" /></label>
         <label class="field"><span>Site URL</span><input type="url" id="p-url" value="${esc(p.url)}" /></label>
         <label class="field"><span>GitHub URL</span><input type="url" id="p-github" value="${esc(p.github)}" /></label>
         <label class="field"><span>Google Scholar URL</span><input type="url" id="p-scholar" value="${esc(p.scholar)}" /></label>
+        <label class="field"><span>Google Scholar ID (optional)</span><input type="text" id="p-scholarId" value="${esc(p.scholarId)}" placeholder="e.g., AbCdEfGAAAAJ" /></label>
+        <label class="field"><span>ResearchGate URL</span><input type="url" id="p-researchGate" value="${esc(p.researchGate)}" /></label>
         <label class="field"><span>ORCID URL</span><input type="url" id="p-orcid" value="${esc(p.orcid)}" /></label>
         <label class="field"><span>LinkedIn URL</span><input type="url" id="p-linkedin" value="${esc(p.linkedin)}" /></label>
         <div class="field full">
@@ -304,13 +312,21 @@ function renderProfile() {
       name: document.getElementById('p-name').value.trim(),
       shortHandle: document.getElementById('p-handle').value.trim() || '~rkr',
       siteTitle: document.getElementById('p-siteTitle').value.trim(),
+      designation: document.getElementById('p-designation').value.trim(),
+      degrees: document.getElementById('p-degrees').value.trim(),
+      department: document.getElementById('p-department').value.trim(),
+      university: document.getElementById('p-university').value.trim(),
       role: document.getElementById('p-role').value.trim(),
       affiliation: document.getElementById('p-affiliation').value.trim(),
       location: document.getElementById('p-location').value.trim(),
+      address: document.getElementById('p-address').value.trim(),
+      phone: document.getElementById('p-phone').value.trim(),
       email: document.getElementById('p-email').value.trim(),
       url: document.getElementById('p-url').value.trim(),
       github: document.getElementById('p-github').value.trim(),
       scholar: document.getElementById('p-scholar').value.trim(),
+      scholarId: document.getElementById('p-scholarId').value.trim(),
+      researchGate: document.getElementById('p-researchGate').value.trim(),
       orcid: document.getElementById('p-orcid').value.trim(),
       linkedin: document.getElementById('p-linkedin').value.trim(),
       avatar: document.getElementById('p-avatar').value.trim(),

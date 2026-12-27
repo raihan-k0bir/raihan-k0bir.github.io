@@ -24,7 +24,9 @@ const awards = milestones
         <span class="page-header__eyebrow">Curriculum Vitae</span>
         <h1>{siteConfig.name}</h1>
         <p class="page-header__lead">
-          {siteConfig.role} · {siteConfig.location} ·{' '}
+          {siteConfig.designation} · {siteConfig.department}, {siteConfig.university}
+          <br />
+          {siteConfig.address}{siteConfig.phone ? ` · ${siteConfig.phone}` : ''} ·{' '}
           <a href={`mailto:${siteConfig.email}`} class="accent-link">{siteConfig.email}</a>
         </p>
       </div>
@@ -140,10 +142,10 @@ const awards = milestones
   }
 
   .cv-block h2 {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--accent);
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--border-strong);
@@ -160,8 +162,8 @@ const awards = milestones
   }
 
   .cv-row__period {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
     color: var(--text-faint);
   }
 
