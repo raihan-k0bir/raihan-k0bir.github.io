@@ -44,27 +44,31 @@ function formatDate(d: Date): string {
         </div>
       )}
 
-      <div class="blog-index">
-        {posts.map((post) => (
-          <article class="blog-card" data-post-tags={post.data.tags.join(',')}>
-            <div class="blog-card__meta">
-              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-              <span>·</span>
-              <span>{post.data.readingTime}</span>
-              {post.data.featured && <span class="badge badge--award">Featured</span>}
-            </div>
-            <h2 class="blog-card__title">
-              <a href={withBase(`/blog/${post.id}`)}>{post.data.title}</a>
-            </h2>
-            <p class="blog-card__desc">{post.data.description}</p>
-            <div class="blog-card__tags">
-              {post.data.tags.map((tag) => (
-                <span class="tag">#{tag}</span>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
+      {posts.length > 0 ? (
+        <div class="blog-index">
+          {posts.map((post) => (
+            <article class="blog-card" data-post-tags={post.data.tags.join(',')}>
+              <div class="blog-card__meta">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <span>·</span>
+                <span>{post.data.readingTime}</span>
+                {post.data.featured && <span class="badge badge--award">Featured</span>}
+              </div>
+              <h2 class="blog-card__title">
+                <a href={withBase(`/blog/${post.id}`)}>{post.data.title}</a>
+              </h2>
+              <p class="blog-card__desc">{post.data.description}</p>
+              <div class="blog-card__tags">
+                {post.data.tags.map((tag) => (
+                  <span class="tag">#{tag}</span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No blog posts published yet.</p>
+      )}
     </div>
   </section>
 </BaseLayout>

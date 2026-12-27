@@ -46,50 +46,54 @@ function formatDate(d: Date): string {
         </div>
       )}
 
-      <div class="events-list">
-        {events.map((ev) => {
-          const photos =
-            ev.data.photos.length > 0
-              ? ev.data.photos
-              : [{ src: ev.data.coverImage, caption: ev.data.title }];
-          return (
-            <article class="event-card" data-event-category={ev.data.category}>
-              <div class="event-card__header">
-                <div class="event-card__meta">
-                  <span class="badge badge--milestone">{ev.data.category}</span>
-                  <span class="event-meta-item">
-                    <Icon name="calendar" size={13} />
-                    <time datetime={ev.data.date.toISOString()}>{formatDate(ev.data.date)}</time>
-                  </span>
-                  <span class="event-meta-item">
-                    <Icon name="map-pin" size={13} />
-                    {ev.data.location}
-                  </span>
+      {events.length > 0 ? (
+        <div class="events-list">
+          {events.map((ev) => {
+            const photos =
+              ev.data.photos.length > 0
+                ? ev.data.photos
+                : [{ src: ev.data.coverImage, caption: ev.data.title }];
+            return (
+              <article class="event-card" data-event-category={ev.data.category}>
+                <div class="event-card__header">
+                  <div class="event-card__meta">
+                    <span class="badge badge--milestone">{ev.data.category}</span>
+                    <span class="event-meta-item">
+                      <Icon name="calendar" size={13} />
+                      <time datetime={ev.data.date.toISOString()}>{formatDate(ev.data.date)}</time>
+                    </span>
+                    <span class="event-meta-item">
+                      <Icon name="map-pin" size={13} />
+                      {ev.data.location}
+                    </span>
+                  </div>
+                  <h2 class="event-card__title">{ev.data.title}</h2>
+                  <p class="event-card__desc">{ev.data.description}</p>
                 </div>
-                <h2 class="event-card__title">{ev.data.title}</h2>
-                <p class="event-card__desc">{ev.data.description}</p>
-              </div>
 
-              <div class="event-gallery">
-                {photos.map((photo, idx) => (
-                  <button
-                    type="button"
-                    class="gallery-tile"
-                    data-lightbox-group={ev.id}
-                    data-lightbox-index={idx}
-                    data-photo-src={withBase(photo.src)}
-                    data-photo-caption={photo.caption || ev.data.title}
-                    aria-label={`Open photo ${idx + 1} for ${ev.data.title}`}
-                  >
-                    <img src={withBase(photo.src)} alt={photo.caption || ev.data.title} loading="lazy" />
-                    {photo.caption && <span class="gallery-tile__caption">{photo.caption}</span>}
-                  </button>
-                ))}
-              </div>
-            </article>
-          );
-        })}
-      </div>
+                <div class="event-gallery">
+                  {photos.map((photo, idx) => (
+                    <button
+                      type="button"
+                      class="gallery-tile"
+                      data-lightbox-group={ev.id}
+                      data-lightbox-index={idx}
+                      data-photo-src={withBase(photo.src)}
+                      data-photo-caption={photo.caption || ev.data.title}
+                      aria-label={`Open photo ${idx + 1} for ${ev.data.title}`}
+                    >
+                      <img src={withBase(photo.src)} alt={photo.caption || ev.data.title} loading="lazy" />
+                      {photo.caption && <span class="gallery-tile__caption">{photo.caption}</span>}
+                    </button>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="empty-state">No events posted yet.</p>
+      )}
     </div>
   </section>
 

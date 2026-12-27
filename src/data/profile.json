@@ -15,8 +15,8 @@
   "phone": "+880 1997428011",
   "avatar": "/images/uploads/250476.jpg",
   "avatarCrop": {
-    "x": 50,
-    "y": 50,
+    "x": 0,
+    "y": 17,
     "zoom": 1
   },
   "email": "raihan.csm@bau.edu.bd",
@@ -27,12 +27,15 @@
   "orcid": "https://orcid.org/",
   "linkedin": "https://www.linkedin.com/",
   "researchInterests": [
-    "Knowledge Graphs & Large Language Models",
-    "Machine Learning & Deep Learning"
+    "Knowledge Graphs",
+    "Large Language Models",
+    "Small Language Models",
+    "Machine Learning",
+    "Deep Learning"
   ],
   "bioParagraphs": [
-    "I am a Computer Science graduate currently pursuing my M.Sc in Computer Science & Engineering, while serving as a Lecturer in Computer Science and Mathematics. My work sits at the intersection of theoretical foundations, empirical research, and building dependable software.",
-    "This site serves as a living index of everything I publish, teach, and build—including ongoing research manuscripts, interactive notes, open-source coding projects, event logs, and MIT OpenCourseWare-style course portals under /~rkr."
+    "I am a Computer Science graduate currently pursuing my M.Sc in Computer Science & Engineering, while serving as a Lecturer in Computer Science and Mathematics. My work focus on knowledge graph quality evaluation, quality governance, and building efficient question answering systems.",
+    "This site serves as a living index of everything I publish, teach, and build—including ongoing research manuscripts, interactive notes, open-source coding projects, event logs, and course portals under /~rkr."
   ],
   "officeHours": {
     "schedule": "Sun & Thu, 08:00 PM – 5:00 PM (or by email appointment)",

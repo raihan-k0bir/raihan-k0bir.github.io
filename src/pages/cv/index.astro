@@ -67,49 +67,55 @@ const awards = milestones
         ))}
       </div>
 
-      <div class="cv-block">
-        <h2>Publications &amp; Manuscripts</h2>
-        <ol class="cv-pubs">
-          {sortedPubs.map((pub) => (
-            <li>
-              <strong>{pub.data.title}</strong>. {pub.data.authors.join(', ')}.{' '}
-              <em>{pub.data.venue}</em> ({pub.data.year}).
-              <span class={`badge badge--${pub.data.status}`}>{pub.data.status}</span>
-            </li>
+      {sortedPubs.length > 0 && (
+        <div class="cv-block">
+          <h2>Publications &amp; Manuscripts</h2>
+          <ol class="cv-pubs">
+            {sortedPubs.map((pub) => (
+              <li>
+                <strong>{pub.data.title}</strong>. {pub.data.authors.join(', ')}.{' '}
+                <em>{pub.data.venue}</em> ({pub.data.year}).
+                <span class={`badge badge--${pub.data.status}`}>{pub.data.status}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {courses.length > 0 && (
+        <div class="cv-block">
+          <h2>Teaching Experience (~rkr)</h2>
+          {courses.map((course) => (
+            <div class="cv-row">
+              <span class="cv-row__period">{course.data.term}</span>
+              <div>
+                <strong>
+                  <a href={withBase(`/~rkr/${course.id}`)} class="paco-link">
+                    {course.data.code}: {course.data.title}
+                  </a>
+                </strong>
+                <div class="cv-row__org">{course.data.level} · {course.data.status}</div>
+              </div>
+            </div>
           ))}
-        </ol>
-      </div>
+        </div>
+      )}
 
-      <div class="cv-block">
-        <h2>Teaching Experience (~rkr)</h2>
-        {courses.map((course) => (
-          <div class="cv-row">
-            <span class="cv-row__period">{course.data.term}</span>
-            <div>
-              <strong>
-                <a href={withBase(`/~rkr/${course.id}`)} class="paco-link">
-                  {course.data.code}: {course.data.title}
-                </a>
-              </strong>
-              <div class="cv-row__org">{course.data.level} · {course.data.status}</div>
+      {awards.length > 0 && (
+        <div class="cv-block">
+          <h2>Honors &amp; Achievements</h2>
+          {awards.map((item) => (
+            <div class="cv-row">
+              <span class="cv-row__period">{item.data.date.getFullYear()}</span>
+              <div>
+                <strong>{item.data.title}</strong>
+                {item.data.organization && <div class="cv-row__org">{item.data.organization}</div>}
+                <p>{item.data.summary}</p>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-
-      <div class="cv-block">
-        <h2>Honors &amp; Achievements</h2>
-        {awards.map((item) => (
-          <div class="cv-row">
-            <span class="cv-row__period">{item.data.date.getFullYear()}</span>
-            <div>
-              <strong>{item.data.title}</strong>
-              {item.data.organization && <div class="cv-row__org">{item.data.organization}</div>}
-              <p>{item.data.summary}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div class="cv-block">
         <h2>Technical Skills</h2>

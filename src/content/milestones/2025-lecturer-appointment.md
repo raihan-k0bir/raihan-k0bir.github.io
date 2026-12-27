@@ -1,10 +1,9 @@
 ---
-title: "Appointed Lecturer in Computer Science & Mathematics"
-date: 2025-01-15
-category: "Appointment"
-organization: "University Faculty"
-summary: "Joined the department as a Lecturer teaching core undergraduate courses in Algorithms, Data Structures, and Discrete Mathematics."
-link: "/~rkr"
+title: Appointed Lecturer in Computer Science and Mathematics
+date: "2026-09-13"
+category: Appointment
+organization: Bangladesh Agricultural University
+summary: Joined the department as a Lecturer teaching core undergraduate courses in Digital Image Processing, Big Data and Data Mining, Discrete Mathematics, and Computer Graphics.
+link: /~rkr
 pinned: true
 ---
-Teaching CS & Math while continuing MSc research.

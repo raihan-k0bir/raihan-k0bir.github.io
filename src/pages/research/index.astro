@@ -32,28 +32,34 @@ const progressCount = publications.filter((p) => p.data.status === 'in-progress'
 
   <section class="section">
     <div class="container">
-      <div class="filter-bar" role="tablist" aria-label="Filter publications">
-        <button type="button" class="filter-pill is-active" data-pub-filter="all">
-          All <span class="filter-pill__count">{publications.length}</span>
-        </button>
-        <button type="button" class="filter-pill" data-pub-filter="published">
-          Published <span class="filter-pill__count">{publishedCount}</span>
-        </button>
-        <button type="button" class="filter-pill" data-pub-filter="review">
-          Under Review &amp; Preprints <span class="filter-pill__count">{reviewCount}</span>
-        </button>
-        <button type="button" class="filter-pill" data-pub-filter="in-progress">
-          In Progress <span class="filter-pill__count">{progressCount}</span>
-        </button>
-      </div>
+      {publications.length > 0 ? (
+        <>
+          <div class="filter-bar" role="tablist" aria-label="Filter publications">
+            <button type="button" class="filter-pill is-active" data-pub-filter="all">
+              All <span class="filter-pill__count">{publications.length}</span>
+            </button>
+            <button type="button" class="filter-pill" data-pub-filter="published">
+              Published <span class="filter-pill__count">{publishedCount}</span>
+            </button>
+            <button type="button" class="filter-pill" data-pub-filter="review">
+              Under Review &amp; Preprints <span class="filter-pill__count">{reviewCount}</span>
+            </button>
+            <button type="button" class="filter-pill" data-pub-filter="in-progress">
+              In Progress <span class="filter-pill__count">{progressCount}</span>
+            </button>
+          </div>
 
-      <div id="publications-list">
-        {publications.map((entry) => (
-          <PublicationItem entry={entry} />
-        ))}
-      </div>
+          <div id="publications-list">
+            {publications.map((entry) => (
+              <PublicationItem entry={entry} />
+            ))}
+          </div>
 
-      <p class="empty-state" id="pub-empty" hidden>No publications match this filter yet.</p>
+          <p class="empty-state" id="pub-empty" hidden>No publications match this filter yet.</p>
+        </>
+      ) : (
+        <p class="empty-state">No publications added yet.</p>
+      )}
     </div>
   </section>
 </BaseLayout>

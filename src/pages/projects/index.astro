@@ -28,7 +28,11 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
   <section class="section">
     <div class="container">
-      <ProjectList projects={projects} grouped={true} />
+      {projects.length > 0 ? (
+        <ProjectList projects={projects} grouped={true} />
+      ) : (
+        <p class="empty-state">No projects added yet.</p>
+      )}
     </div>
   </section>
 </BaseLayout>
