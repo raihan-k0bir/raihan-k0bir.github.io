@@ -4,7 +4,7 @@ summary: "Lightweight Markdown-to-OCW static template powering the ~rkr universi
 category: "building"
 year: "2026"
 stack: ["Astro", "TypeScript", "KaTeX"]
-repo: "https://github.com/shunnobir"
+repo: "https://github.com/raihan-k0bir"
 demo: "/~rkr"
 status: "active"
 featured: true

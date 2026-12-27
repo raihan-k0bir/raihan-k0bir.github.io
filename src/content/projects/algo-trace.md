@@ -4,7 +4,7 @@ summary: "Step-by-step recursion tree and dynamic programming table visualizer w
 category: "project"
 year: "2024"
 stack: ["TypeScript", "HTML Canvas"]
-repo: "https://github.com/shunnobir"
+repo: "https://github.com/raihan-k0bir"
 status: "maintained"
 featured: true
 order: 4

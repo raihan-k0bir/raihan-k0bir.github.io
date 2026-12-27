@@ -1,6 +1,6 @@
-# raihan-k0bir.me
+# raihan-k0bir.github.io
 
-Personal academic & developer website for **Raihan Kabir**, hosted on GitHub Pages with Astro 5.
+Personal academic & developer website for **Raihan Kabir**, hosted on GitHub Pages (`https://raihan-k0bir.github.io`) with Astro 5.
 
 Combines:
 - **`al-folio` structure** — Academic homepage, dated news/milestones feed, selected publications with expandable Abstracts & BibTeX, and printable CV.
@@ -8,9 +8,9 @@ Combines:
 - **`paco.me` developer showcase** — Crisp typographic project lists grouped into *Building*, *Projects*, and *Experiments* with Newsreader italic flourishes and offset link underlines.
 - **`/~rkr` Open Courseware Portal** — `cs.cmu.edu/~br`-style teaching index and MIT OCW-style individual course pages (announcements, syllabus, grading, lecture schedule, problem sets, and resources).
 - **Global Search (`Cmd+K` / `Ctrl+K` / `/`)** — Static client-side search across blogs, publications, projects, `~rkr` courses, events, and milestones.
-- **Browser Visual CMS (`/admin`)** — Sveltia CMS config for writing blogs, uploading event photos, and managing publications, awards, and courses visually.
+- **Localhost-Only Admin Studio (`admin/`)** — Private browser admin panel running on `http://127.0.0.1:4322` (never built into `dist/` or deployed to the live site) for editing every section, uploading images/PDFs/slides, verifying builds, and committing & pushing directly to GitHub.
 
-## Routes
+## Public Routes
 
 - `/` — Home overview
 - `/research` — Published papers, preprints under review, and upcoming work
@@ -18,10 +18,38 @@ Combines:
 - `/blog` & `/blog/<slug>` — Distill-inspired technical blog with LaTeX & sidenotes
 - `/events` — Events archive & photo gallery with lightbox viewer
 - `/milestones` — Timeline of milestones, achievements, awards, and talks
-- `/cv` — Printable academic CV (auto-generated from site data & collections)
+- `/cv` — Printable academic CV (auto-generated from `src/data/profile.json` & collections)
 - `/~rkr` — Teaching portal & faculty directory
 - `/~rkr/<course>` — MIT OCW-style courseware page
-- `/admin` — Sveltia CMS visual editor
+
+> No `/admin` route exists on the live website.
+
+## Localhost Admin Studio
+
+Run the private Admin Studio alongside live local preview:
+
+```bash
+npm run studio
+```
+
+This starts:
+- **Admin Studio:** `http://127.0.0.1:4322`
+- **Local Site Preview:** `http://localhost:4321`
+
+Or run only the Admin Studio without the Astro dev server:
+
+```bash
+npm run admin
+```
+
+From the Admin Studio you can:
+- Edit **Profile & CV** (`src/data/profile.json`) and upload a new portrait photo.
+- Create/edit/delete **Blog Posts** (with `+ Sidenote`, `+ Math Block`, and image upload helpers).
+- Manage **Publications** (published, under-review, preprint, in-progress) and upload PDFs & slides.
+- Manage **Teaching (`~rkr`)** courses, announcements, grading, lectures (with slide/note uploads), assignments, and resources.
+- Manage **Projects**, **Milestones & Awards**, and **Events & Gallery** (multi-photo uploader + captions).
+- Browse/delete uploads in the **Media Library** (`public/images/uploads/` and `public/files/`).
+- Click **Verify Build** to run `npm run build`, and **Commit & Push** to publish straight to GitHub Pages.
 
 ## Local Development
 
@@ -33,25 +61,10 @@ npm run build    # Build static output into ./dist
 npm run preview  # Preview the built ./dist folder
 ```
 
-## Customizing Your Details
-
-1. Edit [src/data/site.ts](src/data/site.ts) to update your bio, university name, office hours, links, education, and appointments.
-2. Replace `public/images/avatar.svg` with your headshot photo (update `avatar` in `src/data/site.ts` if using `.jpg`/`.png`).
-3. Replace the sample entries in `src/content/` (`blog`, `publications`, `projects`, `events`, `milestones`, `courses`) directly or through `/admin`.
-
-## Using `/admin` (Visual CMS)
-
-- Update `repo:` in `public/admin/config.yml` if your GitHub repository path differs from `shunnobir/raihan-k0bir.me`.
-- In production, navigate to `https://raihan-k0bir.me/admin` to sign in with GitHub, upload event images to `public/images/uploads/`, and publish content (each save commits to `main` and triggers GitHub Pages rebuild).
-- Note: GitHub OAuth sign-in in a static site requires either a lightweight OAuth proxy or Sveltia CMS's direct **Personal Access Token** sign-in option (available right on the Sveltia login screen).
-
 ## GitHub Pages Deployment
 
-```bash
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
-```
+Pushes to `main` automatically trigger [.github/workflows/deploy.yml](.github/workflows/deploy.yml) to build and deploy `https://raihan-k0bir.github.io`.
 
-1. In your GitHub repo, open **Settings → Pages**.
-2. Set **Build and deployment → Source** to **GitHub Actions**.
-3. Set **Custom domain** to `raihan-k0bir.me` (matches `public/CNAME`) and enable **Enforce HTTPS** once DNS propagates.
+In GitHub **Settings → Pages**:
+- Set **Source** to **GitHub Actions**.
+- If you later connect a custom domain (e.g., `raihan-k0bir.me`), add it under **Custom domain** — the workflow reads `origin` and `base_path` dynamically via `actions/configure-pages@v5`.

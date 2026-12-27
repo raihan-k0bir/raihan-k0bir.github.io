@@ -26,6 +26,6 @@
     <circle cx="570" cy="145" r="9" fill="#8fd3ea" />
     <circle cx="650" cy="295" r="8" />
   </g>
-  <text x="52" y="438" font-family="monospace" font-size="14" fill="#b9cedb" letter-spacing="2">EVENT PHOTO · REPLACE IN /ADMIN</text>
+  <text x="52" y="438" font-family="monospace" font-size="14" fill="#b9cedb" letter-spacing="2">EVENT PHOTO · REPLACE IN ADMIN STUDIO</text>
   <text x="52" y="410" font-family="Georgia, serif" font-style="italic" font-size="28" fill="#ffffff">Annual CS Research Symposium</text>
 </svg>

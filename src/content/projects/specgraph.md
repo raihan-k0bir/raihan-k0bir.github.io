@@ -4,7 +4,7 @@ summary: "Minimal Python toolkit for spectral clustering, Laplacian diagnostics,
 category: "building"
 year: "2026"
 stack: ["Python", "NumPy", "SciPy"]
-repo: "https://github.com/shunnobir"
+repo: "https://github.com/raihan-k0bir"
 status: "active"
 featured: true
 order: 2

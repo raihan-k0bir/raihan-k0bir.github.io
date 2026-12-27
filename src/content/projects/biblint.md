@@ -4,7 +4,7 @@ summary: "Fast CLI validator that checks BibTeX entries for missing venues, dupl
 category: "project"
 year: "2025"
 stack: ["Python", "CLI"]
-repo: "https://github.com/shunnobir"
+repo: "https://github.com/raihan-k0bir"
 status: "maintained"
 featured: true
 order: 3

@@ -17,7 +17,7 @@ bibtex: |-
     year    = {2025}
   }
 pdf: "#"
-code: "https://github.com/shunnobir"
+code: "https://github.com/raihan-k0bir"
 tags: ["algorithms", "data-structures", "systems"]
 ---
 Placeholder publication notes.

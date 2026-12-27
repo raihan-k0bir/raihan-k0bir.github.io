@@ -9,7 +9,7 @@ venueShort: "ICCIS 2026"
 year: 2026
 status: "published"
 selected: true
-abstract: "Placeholder publication entry — replace with your actual paper metadata via src/content/publications/ or the /admin visual CMS. This study explores lightweight spectral encodings combined with message passing to improve node classification accuracy on sparse, low-homophily graphs while keeping inference latency low."
+abstract: "Placeholder publication entry — replace with your actual paper metadata via src/content/publications/ or the local Admin Studio. This study explores lightweight spectral encodings combined with message passing to improve node classification accuracy on sparse, low-homophily graphs while keeping inference latency low."
 bibtex: |-
   @inproceedings{kabir2026structure,
     author    = {Kabir, Raihan and One, Co-Author and Two, Co-Author},
@@ -18,7 +18,7 @@ bibtex: |-
     year      = {2026}
   }
 pdf: "#"
-code: "https://github.com/shunnobir"
+code: "https://github.com/raihan-k0bir"
 tags: ["graph-learning", "spectral-methods", "algorithms"]
 ---
-Placeholder notes for this publication. Update or replace this file directly or via `/admin`.
+Placeholder notes for this publication. Update or replace this file directly or via the local Admin Studio (`npm run studio`).

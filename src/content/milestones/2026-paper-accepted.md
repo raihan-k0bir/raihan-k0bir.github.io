@@ -7,4 +7,4 @@ summary: "Sample milestone — replace with your own publication acceptances. Ma
 link: "/research"
 pinned: true
 ---
-Update this milestone via `/admin` or `src/content/milestones/`.
+Update this milestone via the local Admin Studio (`npm run studio`) or `src/content/milestones/`.

@@ -1,5 +1,5 @@
 {
-  "name": "raihan-k0bir.me",
+  "name": "raihan-k0bir.github.io",
   "type": "module",
   "version": "1.0.0",
   "private": true,
@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "admin": "node admin/server.mjs",
+    "studio": "node admin/server.mjs --with-dev"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.2.0",

@@ -4,7 +4,7 @@ summary: "A curated set of minimal LaTeX macros for clean lecture handouts, theo
 category: "experiment"
 year: "2024"
 stack: ["LaTeX", "TeX"]
-repo: "https://github.com/shunnobir"
+repo: "https://github.com/raihan-k0bir"
 status: "archived"
 featured: false
 order: 5

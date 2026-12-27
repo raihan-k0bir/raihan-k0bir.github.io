@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Admin Studio (Localhost) — raihan-k0bir.github.io</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__left">
+        <span class="brand">Admin Studio</span>
+        <span class="local-badge">Localhost Only · Not Deployed</span>
+        <span class="git-pill" id="git-status-pill">Checking git…</span>
+      </div>
+      <div class="topbar__right">
+        <a href="http://localhost:4321" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+          Open Local Site (:4321) ↗
+        </a>
+        <button type="button" class="btn btn-outline" id="btn-verify-build">Verify Build</button>
+        <button type="button" class="btn btn-primary" id="btn-open-publish">Commit &amp; Push</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="sidebar__label">Site Content</div>
+        <nav class="nav" id="sidebar-nav">
+          <button type="button" class="nav__item is-active" data-section="profile">Profile &amp; CV</button>
+          <button type="button" class="nav__item" data-section="blog">Blog Posts</button>
+          <button type="button" class="nav__item" data-section="publications">Publications</button>
+          <button type="button" class="nav__item" data-section="courses">Teaching (~rkr)</button>
+          <button type="button" class="nav__item" data-section="projects">Projects</button>
+          <button type="button" class="nav__item" data-section="events">Events &amp; Gallery</button>
+          <button type="button" class="nav__item" data-section="milestones">Milestones &amp; Awards</button>
+          <div class="sidebar__divider"></div>
+          <button type="button" class="nav__item" data-section="media">Media Library</button>
+        </nav>
+
+        <div class="sidebar__foot">
+          <div id="repo-info" class="mono-muted">Loading repo…</div>
+        </div>
+      </aside>
+
+      <main class="workspace" id="workspace">
+        <div class="loading">Loading content…</div>
+      </main>
+    </div>
+
+    <div class="modal" id="publish-modal" hidden>
+      <div class="modal__backdrop" data-close-modal></div>
+      <div class="modal__card">
+        <div class="modal__head">
+          <h2>Commit &amp; Push to GitHub Pages</h2>
+          <button type="button" class="icon-close" data-close-modal aria-label="Close">×</button>
+        </div>
+        <div class="modal__body">
+          <p class="hint">
+            Changes will be committed and pushed to <strong id="modal-remote">origin</strong>, triggering GitHub Pages to rebuild your live site automatically.
+          </p>
+          <div class="changed-files" id="modal-changed-files"></div>
+          <label class="field">
+            <span>Commit message</span>
+            <input type="text" id="commit-message-input" placeholder="content: update publications and blog" />
+          </label>
+          <pre class="console-output" id="publish-output" hidden></pre>
+        </div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn-ghost" data-close-modal>Close</button>
+          <button type="button" class="btn btn-primary" id="btn-run-publish">Commit &amp; Push Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="build-modal" hidden>
+      <div class="modal__backdrop" data-close-build></div>
+      <div class="modal__card">
+        <div class="modal__head">
+          <h2 id="build-modal-title">Build Verification</h2>
+          <button type="button" class="icon-close" data-close-build aria-label="Close">×</button>
+        </div>
+        <div class="modal__body">
+          <pre class="console-output" id="build-output">Running npm run build…</pre>
+        </div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn-primary" data-close-build>Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
