@@ -6,6 +6,7 @@ const state = {
   selectedSlug: null,
   isNew: false,
   gitStatus: null,
+  viewMode: 'split', // 'edit' | 'split' | 'preview'
 };
 
 const workspace = document.getElementById('workspace');
@@ -35,6 +36,18 @@ function previewUrl(publicUrl) {
   if (!publicUrl) return '';
   if (publicUrl.startsWith('http://') || publicUrl.startsWith('https://')) return publicUrl;
   return publicUrl.startsWith('/') ? `/media${publicUrl}` : `/media/${publicUrl}`;
+}
+
+function avatarVars(crop) {
+  const x = clamp(Number(crop?.x ?? 50), 0, 100);
+  const y = clamp(Number(crop?.y ?? 50), 0, 100);
+  const zoom = clamp(Number(crop?.zoom ?? 1), 1, 2.5);
+  return `--avatar-x:${x}%;--avatar-y:${y}%;--avatar-zoom:${zoom};`;
+}
+
+function clamp(n, min, max) {
+  if (Number.isNaN(n)) return min;
+  return Math.min(max, Math.max(min, n));
 }
 
 function showToast(message, isError = false) {
@@ -82,6 +95,184 @@ function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function renderMath(el) {
+  if (!el || typeof window.renderMathInElement !== 'function') return;
+  try {
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+      ],
+      throwOnError: false,
+    });
+  } catch {
+    // ignore malformed partial math while user is typing
+  }
+}
+
+/* Safe Markdown/MDX + <Sidenote> preview renderer */
+function renderInline(raw) {
+  // Preserve inline math $...$ before escaping HTML
+  const mathTokens = [];
+  let s = String(raw || '').replace(/\$([^$\n]+)\$/g, (m) => {
+    const idx = mathTokens.push(m) - 1;
+    return `@@MATH_${idx}@@`;
+  });
+
+  s = esc(s);
+  // Inline code
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Images
+  s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+    return `<img src="${esc(previewUrl(url))}" alt="${alt}" />`;
+  });
+  // Links
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  // Bold & italic
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+  return s.replace(/@@MATH_(\d+)@@/g, (_, idx) => esc(mathTokens[Number(idx)]));
+}
+
+function renderMarkdownPreview(md) {
+  if (!md || !md.trim()) {
+    return '<p class="hint">Nothing written yet.</p>';
+  }
+
+  let src = String(md).replace(/\r\n/g, '\n');
+  // Strip MDX import lines
+  src = src.replace(/^import\s+.*?;?\s*$/gm, '');
+
+  const blocks = [];
+  const stash = (html) => `@@BLK_${blocks.push(html) - 1}@@`;
+
+  // Stash fenced code blocks
+  src = src.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    return stash(`<pre><code class="language-${esc(lang)}">${esc(code.trimEnd())}</code></pre>`);
+  });
+
+  // Stash display math $$...$$
+  src = src.replace(/\$\$([\s\S]*?)\$\$/g, (match) => {
+    return stash(`<div class="pv-math-display">${esc(match)}</div>`);
+  });
+
+  // Stash <Sidenote label="...">...</Sidenote>
+  src = src.replace(/<Sidenote(?:\s+label="([^"]*)")?>([\s\S]*?)<\/Sidenote>/g, (_, label, inner) => {
+    return stash(
+      `<aside class="pv-sidenote">${label ? `<strong>${esc(label)}</strong>` : ''}${renderInline(inner.trim())}</aside>`
+    );
+  });
+
+  const lines = src.split('\n');
+  let html = '';
+  let inList = false;
+  let listTag = 'ul';
+
+  const closeList = () => {
+    if (inList) {
+      html += `</${listTag}>`;
+      inList = false;
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      closeList();
+      continue;
+    }
+    const blkMatch = line.match(/^@@BLK_(\d+)@@$/);
+    if (blkMatch) {
+      closeList();
+      html += blocks[Number(blkMatch[1])];
+      continue;
+    }
+    const h3 = line.match(/^###\s+(.*)$/);
+    if (h3) {
+      closeList();
+      html += `<h3>${renderInline(h3[1])}</h3>`;
+      continue;
+    }
+    const h2 = line.match(/^##\s+(.*)$/);
+    if (h2) {
+      closeList();
+      html += `<h2>${renderInline(h2[1])}</h2>`;
+      continue;
+    }
+    const h1 = line.match(/^#\s+(.*)$/);
+    if (h1) {
+      closeList();
+      html += `<h2>${renderInline(h1[1])}</h2>`;
+      continue;
+    }
+    const bq = line.match(/^>\s?(.*)$/);
+    if (bq) {
+      closeList();
+      html += `<blockquote>${renderInline(bq[1])}</blockquote>`;
+      continue;
+    }
+    const ul = line.match(/^[-*]\s+(.*)$/);
+    if (ul) {
+      if (!inList || listTag !== 'ul') {
+        closeList();
+        html += '<ul>';
+        inList = true;
+        listTag = 'ul';
+      }
+      html += `<li>${renderInline(ul[1])}</li>`;
+      continue;
+    }
+    const ol = line.match(/^\d+\.\s+(.*)$/);
+    if (ol) {
+      if (!inList || listTag !== 'ol') {
+        closeList();
+        html += '<ol>';
+        inList = true;
+        listTag = 'ol';
+      }
+      html += `<li>${renderInline(ol[1])}</li>`;
+      continue;
+    }
+    closeList();
+    html += `<p>${renderInline(line).replace(/@@BLK_(\d+)@@/g, (_, idx) => blocks[Number(idx)])}</p>`;
+  }
+  closeList();
+  return html;
+}
+
+function viewToggleHtml() {
+  return `
+    <div class="view-toggle" role="group" aria-label="Editor layout">
+      <button type="button" data-view-mode="edit" class="${state.viewMode === 'edit' ? 'is-active' : ''}">Edit</button>
+      <button type="button" data-view-mode="split" class="${state.viewMode === 'split' ? 'is-active' : ''}">Split</button>
+      <button type="button" data-view-mode="preview" class="${state.viewMode === 'preview' ? 'is-active' : ''}">Preview</button>
+    </div>`;
+}
+
+function bindViewToggle(splitEl) {
+  workspace.querySelectorAll('[data-view-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.viewMode = btn.dataset.viewMode;
+      splitEl.dataset.mode = state.viewMode;
+      workspace.querySelectorAll('[data-view-mode]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.viewMode === state.viewMode);
+      });
+    });
+  });
+}
+
+function localSiteUrlFor(section, slug) {
+  if (section === 'profile') return 'http://localhost:4321/';
+  if (section === 'blog' && slug) return `http://localhost:4321/blog/${slug}`;
+  if (section === 'courses' && slug) return `http://localhost:4321/~rkr/${slug}`;
+  if (section === 'publications') return 'http://localhost:4321/research';
+  if (section === 'projects') return 'http://localhost:4321/projects';
+  if (section === 'events') return 'http://localhost:4321/events';
+  if (section === 'milestones') return 'http://localhost:4321/milestones';
+  return 'http://localhost:4321/';
 }
 
 async function refreshGitStatus() {
@@ -139,83 +330,272 @@ async function navigate(section) {
   }
 }
 
-/* ---------- PROFILE & CV ---------- */
+/* ---------- PROFILE & CV + HEADSHOT CROPPER + LIVE HERO PREVIEW ---------- */
+function readProfileForm(baseProfile) {
+  return {
+    ...baseProfile,
+    name: document.getElementById('p-name').value.trim(),
+    shortHandle: document.getElementById('p-handle').value.trim() || '~rkr',
+    siteTitle: document.getElementById('p-siteTitle').value.trim(),
+    designation: document.getElementById('p-designation').value.trim(),
+    degrees: document.getElementById('p-degrees').value.trim(),
+    department: document.getElementById('p-department').value.trim(),
+    university: document.getElementById('p-university').value.trim(),
+    role: document.getElementById('p-role').value.trim(),
+    affiliation: document.getElementById('p-affiliation').value.trim(),
+    location: document.getElementById('p-location').value.trim(),
+    address: document.getElementById('p-address').value.trim(),
+    phone: document.getElementById('p-phone').value.trim(),
+    email: document.getElementById('p-email').value.trim(),
+    url: document.getElementById('p-url').value.trim(),
+    github: document.getElementById('p-github').value.trim(),
+    scholar: document.getElementById('p-scholar').value.trim(),
+    scholarId: document.getElementById('p-scholarId').value.trim(),
+    researchGate: document.getElementById('p-researchGate').value.trim(),
+    orcid: document.getElementById('p-orcid').value.trim(),
+    linkedin: document.getElementById('p-linkedin').value.trim(),
+    avatar: document.getElementById('p-avatar').value.trim(),
+    avatarCrop: {
+      x: clamp(Number(document.getElementById('crop-x').value), 0, 100),
+      y: clamp(Number(document.getElementById('crop-y').value), 0, 100),
+      zoom: Number(clamp(Number(document.getElementById('crop-zoom').value), 1, 2.5).toFixed(2)),
+    },
+    description: document.getElementById('p-description').value.trim(),
+    researchInterests: document.getElementById('p-interests').value.split('\n').map((s) => s.trim()).filter(Boolean),
+    bioParagraphs: document.getElementById('p-bio').value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean),
+    officeHours: {
+      schedule: document.getElementById('p-oh-schedule').value.trim(),
+      location: document.getElementById('p-oh-location').value.trim(),
+      note: document.getElementById('p-oh-note').value.trim(),
+    },
+    teachingPhilosophy: document.getElementById('p-philosophy').value.trim(),
+  };
+}
+
+function renderProfileHeroPreview(p) {
+  const chips = [];
+  if (p.scholar) chips.push(`Google Scholar${p.scholarId ? ` (${p.scholarId})` : ''}`);
+  if (p.researchGate) chips.push('ResearchGate');
+  if (p.github) chips.push('GitHub');
+  if (p.orcid) chips.push('ORCID');
+  if (p.linkedin) chips.push('LinkedIn');
+
+  return `
+    <div class="pv-hero">
+      <div class="pv-hero__identity">
+        <div class="pv-avatar-frame">
+          <img src="${esc(previewUrl(p.avatar))}" alt="${esc(p.name)}" style="${avatarVars(p.avatarCrop)}" />
+        </div>
+        <div>
+          <div class="pv-hero__name">${esc(p.name || 'Your Name')}</div>
+          <div class="pv-hero__cred"><strong>${esc(p.designation)}</strong></div>
+          <div class="pv-hero__cred">${esc(p.degrees)}</div>
+          <div class="pv-hero__cred">${esc([p.department, p.university].filter(Boolean).join(', '))}</div>
+          <div class="pv-hero__contact">
+            ${p.email ? `<span>${esc(p.email)}</span>` : ''}
+            ${p.phone ? `<span>${esc(p.phone)}</span>` : ''}
+            ${p.address ? `<span>${esc(p.address)}</span>` : ''}
+          </div>
+          <div class="pv-chips">
+            ${chips.map((c) => `<span class="pv-chip">${esc(c)}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="pv-bio">
+        ${(p.bioParagraphs || []).map((para) => `<p style="margin:0">${esc(para)}</p>`).join('')}
+        ${
+          (p.researchInterests || []).length
+            ? `<div class="pv-chips">${p.researchInterests.map((t) => `<span class="pv-tag">${esc(t)}</span>`).join('')}</div>`
+            : ''
+        }
+      </div>
+    </div>`;
+}
+
 function renderProfile() {
   const p = state.profile;
+  const crop = p.avatarCrop || { x: 50, y: 50, zoom: 1 };
+
   workspace.innerHTML = `
     <div class="section-head">
       <div>
         <h1>Profile &amp; CV Settings</h1>
-        <p>Updates <code>src/data/profile.json</code> powering the homepage, navbar, footer, teaching page, and CV.</p>
+        <p>Drag the headshot or use the sliders to position &amp; zoom. Preview updates live.</p>
       </div>
-      <button type="button" class="btn btn-primary" id="save-profile-btn">Save Profile</button>
+      <div class="card__actions">
+        ${viewToggleHtml()}
+        <a href="http://localhost:4321/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open Site ↗</a>
+        <button type="button" class="btn btn-primary" id="save-profile-btn">Save Profile</button>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="form-grid">
-        <label class="field"><span>Full Name</span><input type="text" id="p-name" value="${esc(p.name)}" /></label>
-        <label class="field"><span>Teaching Handle</span><input type="text" id="p-handle" value="${esc(p.shortHandle)}" /></label>
-        <label class="field full"><span>Site Title</span><input type="text" id="p-siteTitle" value="${esc(p.siteTitle)}" /></label>
-        <label class="field full"><span>Full Designation / Current Position</span><input type="text" id="p-designation" value="${esc(p.designation)}" /></label>
-        <label class="field full"><span>Degrees</span><input type="text" id="p-degrees" value="${esc(p.degrees)}" /></label>
-        <label class="field"><span>Department</span><input type="text" id="p-department" value="${esc(p.department)}" /></label>
-        <label class="field"><span>University Name</span><input type="text" id="p-university" value="${esc(p.university)}" /></label>
-        <label class="field full"><span>Short Role Line (optional / subtitle)</span><input type="text" id="p-role" value="${esc(p.role)}" /></label>
-        <label class="field"><span>Affiliation</span><input type="text" id="p-affiliation" value="${esc(p.affiliation)}" /></label>
-        <label class="field"><span>Location (City, Country)</span><input type="text" id="p-location" value="${esc(p.location)}" /></label>
-        <label class="field full"><span>Office / Mailing Address</span><input type="text" id="p-address" value="${esc(p.address)}" /></label>
-        <label class="field"><span>Email</span><input type="email" id="p-email" value="${esc(p.email)}" /></label>
-        <label class="field"><span>Contact / Phone</span><input type="text" id="p-phone" value="${esc(p.phone)}" /></label>
-        <label class="field"><span>Site URL</span><input type="url" id="p-url" value="${esc(p.url)}" /></label>
-        <label class="field"><span>GitHub URL</span><input type="url" id="p-github" value="${esc(p.github)}" /></label>
-        <label class="field"><span>Google Scholar URL</span><input type="url" id="p-scholar" value="${esc(p.scholar)}" /></label>
-        <label class="field"><span>Google Scholar ID (optional)</span><input type="text" id="p-scholarId" value="${esc(p.scholarId)}" placeholder="e.g., AbCdEfGAAAAJ" /></label>
-        <label class="field"><span>ResearchGate URL</span><input type="url" id="p-researchGate" value="${esc(p.researchGate)}" /></label>
-        <label class="field"><span>ORCID URL</span><input type="url" id="p-orcid" value="${esc(p.orcid)}" /></label>
-        <label class="field"><span>LinkedIn URL</span><input type="url" id="p-linkedin" value="${esc(p.linkedin)}" /></label>
-        <div class="field full">
-          <span>Portrait / Avatar</span>
+    <div class="editor-split" id="profile-split" data-mode="${state.viewMode}">
+      <div class="editor-pane">
+        <div class="card">
+          <div class="card__head"><h3>Headshot &amp; Framing</h3></div>
           <div class="input-with-upload">
             <input type="text" id="p-avatar" value="${esc(p.avatar)}" />
             <label class="btn btn-outline file-btn">Upload Photo<input type="file" accept="image/*" id="p-avatar-file" /></label>
           </div>
-          <img class="thumb-preview" id="p-avatar-preview" src="${esc(previewUrl(p.avatar))}" alt="Avatar preview" style="max-width:140px;aspect-ratio:1/1" />
+          <div class="crop-studio">
+            <div class="crop-stage" id="crop-stage" title="Drag to reposition headshot">
+              <img id="p-avatar-preview" src="${esc(previewUrl(p.avatar))}" alt="Headshot crop preview" style="${avatarVars(crop)}" />
+              <span class="crop-stage__badge">Drag to position</span>
+            </div>
+            <div class="crop-controls">
+              <div class="slider-row">
+                <div class="slider-row__top"><span>Horizontal Position (X)</span><span class="slider-row__val" id="crop-x-val">${crop.x}%</span></div>
+                <input type="range" id="crop-x" min="0" max="100" step="1" value="${crop.x}" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-row__top"><span>Vertical Position (Y)</span><span class="slider-row__val" id="crop-y-val">${crop.y}%</span></div>
+                <input type="range" id="crop-y" min="0" max="100" step="1" value="${crop.y}" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-row__top"><span>Zoom Level</span><span class="slider-row__val" id="crop-zoom-val">${Number(crop.zoom).toFixed(2)}×</span></div>
+                <input type="range" id="crop-zoom" min="1" max="2.5" step="0.02" value="${crop.zoom}" />
+              </div>
+              <div>
+                <button type="button" class="btn btn-outline btn-sm" id="crop-reset">Reset Framing</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <label class="field full"><span>Site Description (SEO)</span><textarea id="p-description">${esc(p.description)}</textarea></label>
-        <label class="field full"><span>Research Interests (one per line)</span><textarea id="p-interests">${esc((p.researchInterests || []).join('\n'))}</textarea></label>
-        <label class="field full"><span>Bio Paragraphs (separate paragraphs with a blank line)</span><textarea id="p-bio" style="min-height:140px">${esc((p.bioParagraphs || []).join('\n\n'))}</textarea></label>
+
+        <div class="card">
+          <div class="card__head"><h3>Identity, Designation &amp; Links</h3></div>
+          <div class="form-grid">
+            <label class="field"><span>Full Name</span><input type="text" id="p-name" value="${esc(p.name)}" /></label>
+            <label class="field"><span>Teaching Handle</span><input type="text" id="p-handle" value="${esc(p.shortHandle)}" /></label>
+            <label class="field full"><span>Site Title</span><input type="text" id="p-siteTitle" value="${esc(p.siteTitle)}" /></label>
+            <label class="field full"><span>Full Designation / Current Position</span><input type="text" id="p-designation" value="${esc(p.designation)}" /></label>
+            <label class="field full"><span>Degrees</span><input type="text" id="p-degrees" value="${esc(p.degrees)}" /></label>
+            <label class="field"><span>Department</span><input type="text" id="p-department" value="${esc(p.department)}" /></label>
+            <label class="field"><span>University Name</span><input type="text" id="p-university" value="${esc(p.university)}" /></label>
+            <label class="field full"><span>Short Role Line (optional)</span><input type="text" id="p-role" value="${esc(p.role)}" /></label>
+            <label class="field"><span>Affiliation</span><input type="text" id="p-affiliation" value="${esc(p.affiliation)}" /></label>
+            <label class="field"><span>Location (City, Country)</span><input type="text" id="p-location" value="${esc(p.location)}" /></label>
+            <label class="field full"><span>Office / Mailing Address</span><input type="text" id="p-address" value="${esc(p.address)}" /></label>
+            <label class="field"><span>Email</span><input type="email" id="p-email" value="${esc(p.email)}" /></label>
+            <label class="field"><span>Contact / Phone</span><input type="text" id="p-phone" value="${esc(p.phone)}" /></label>
+            <label class="field"><span>Site URL</span><input type="url" id="p-url" value="${esc(p.url)}" /></label>
+            <label class="field"><span>GitHub URL</span><input type="url" id="p-github" value="${esc(p.github)}" /></label>
+            <label class="field"><span>Google Scholar URL</span><input type="url" id="p-scholar" value="${esc(p.scholar)}" /></label>
+            <label class="field"><span>Google Scholar ID (optional)</span><input type="text" id="p-scholarId" value="${esc(p.scholarId)}" placeholder="e.g., AbCdEfGAAAAJ" /></label>
+            <label class="field"><span>ResearchGate URL</span><input type="url" id="p-researchGate" value="${esc(p.researchGate)}" /></label>
+            <label class="field"><span>ORCID URL</span><input type="url" id="p-orcid" value="${esc(p.orcid)}" /></label>
+            <label class="field"><span>LinkedIn URL</span><input type="url" id="p-linkedin" value="${esc(p.linkedin)}" /></label>
+            <label class="field full"><span>Site Description (SEO)</span><textarea id="p-description">${esc(p.description)}</textarea></label>
+            <label class="field full"><span>Research Interests (one per line)</span><textarea id="p-interests">${esc((p.researchInterests || []).join('\n'))}</textarea></label>
+            <label class="field full"><span>Bio Paragraphs (blank line between paragraphs)</span><textarea id="p-bio" style="min-height:130px">${esc((p.bioParagraphs || []).join('\n\n'))}</textarea></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><h3>Office Hours &amp; Teaching Philosophy</h3></div>
+          <div class="form-grid">
+            <label class="field"><span>Office Hours Schedule</span><input type="text" id="p-oh-schedule" value="${esc(p.officeHours?.schedule)}" /></label>
+            <label class="field"><span>Office Location</span><input type="text" id="p-oh-location" value="${esc(p.officeHours?.location)}" /></label>
+            <label class="field full"><span>Office Hours Note</span><textarea id="p-oh-note">${esc(p.officeHours?.note)}</textarea></label>
+            <label class="field full"><span>Teaching Philosophy</span><textarea id="p-philosophy">${esc(p.teachingPhilosophy)}</textarea></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><h3>Education</h3><button type="button" class="btn btn-outline btn-sm" data-add-list="education">+ Add</button></div>
+          <div class="sublist" id="p-education"></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><h3>Academic Appointments</h3><button type="button" class="btn btn-outline btn-sm" data-add-list="appointments">+ Add</button></div>
+          <div class="sublist" id="p-appointments"></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head"><h3>Technical Skills</h3><button type="button" class="btn btn-outline btn-sm" data-add-list="skills">+ Add</button></div>
+          <div class="sublist" id="p-skills"></div>
+        </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card__head"><h3>Office Hours &amp; Teaching Philosophy</h3></div>
-      <div class="form-grid">
-        <label class="field"><span>Office Hours Schedule</span><input type="text" id="p-oh-schedule" value="${esc(p.officeHours?.schedule)}" /></label>
-        <label class="field"><span>Office Location</span><input type="text" id="p-oh-location" value="${esc(p.officeHours?.location)}" /></label>
-        <label class="field full"><span>Office Hours Note</span><textarea id="p-oh-note">${esc(p.officeHours?.note)}</textarea></label>
-        <label class="field full"><span>Teaching Philosophy</span><textarea id="p-philosophy">${esc(p.teachingPhilosophy)}</textarea></label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card__head"><h3>Education</h3><button type="button" class="btn btn-outline btn-sm" data-add-list="education">+ Add</button></div>
-      <div class="sublist" id="p-education"></div>
-    </div>
-
-    <div class="card">
-      <div class="card__head"><h3>Academic Appointments</h3><button type="button" class="btn btn-outline btn-sm" data-add-list="appointments">+ Add</button></div>
-      <div class="sublist" id="p-appointments"></div>
-    </div>
-
-    <div class="card">
-      <div class="card__head"><h3>Technical Skills</h3><button type="button" class="btn btn-outline btn-sm" data-add-list="skills">+ Add</button></div>
-      <div class="sublist" id="p-skills"></div>
+      <aside class="preview-pane">
+        <div class="preview-pane__head">
+          <span>Live Homepage Hero Preview</span>
+          <span>Updates as you edit</span>
+        </div>
+        <div class="preview-pane__body" id="profile-preview-body"></div>
+      </aside>
     </div>
   `;
 
+  bindViewToggle(document.getElementById('profile-split'));
+
+  const cropX = document.getElementById('crop-x');
+  const cropY = document.getElementById('crop-y');
+  const cropZoom = document.getElementById('crop-zoom');
+  const cropXVal = document.getElementById('crop-x-val');
+  const cropYVal = document.getElementById('crop-y-val');
+  const cropZoomVal = document.getElementById('crop-zoom-val');
+  const avatarPrev = document.getElementById('p-avatar-preview');
+  const previewBody = document.getElementById('profile-preview-body');
+
+  const updateProfilePreview = () => {
+    const x = Math.round(clamp(Number(cropX.value), 0, 100));
+    const y = Math.round(clamp(Number(cropY.value), 0, 100));
+    const zoom = Number(clamp(Number(cropZoom.value), 1, 2.5).toFixed(2));
+    cropXVal.textContent = `${x}%`;
+    cropYVal.textContent = `${y}%`;
+    cropZoomVal.textContent = `${zoom.toFixed(2)}×`;
+    avatarPrev.style.cssText = avatarVars({ x, y, zoom });
+    avatarPrev.src = previewUrl(document.getElementById('p-avatar').value.trim());
+    previewBody.innerHTML = renderProfileHeroPreview(readProfileForm(p));
+  };
+
+  // Drag-to-position on headshot crop box
+  const cropStage = document.getElementById('crop-stage');
+  let dragState = null;
+  cropStage.addEventListener('pointerdown', (e) => {
+    cropStage.setPointerCapture(e.pointerId);
+    dragState = {
+      startX: e.clientX,
+      startY: e.clientY,
+      initX: Number(cropX.value),
+      initY: Number(cropY.value),
+    };
+  });
+  cropStage.addEventListener('pointermove', (e) => {
+    if (!dragState) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    // Dragging image right moves object-position X left (natural grab feel)
+    const sensitivity = 0.55;
+    cropX.value = String(Math.round(clamp(dragState.initX - dx * sensitivity, 0, 100)));
+    cropY.value = String(Math.round(clamp(dragState.initY - dy * sensitivity, 0, 100)));
+    updateProfilePreview();
+  });
+  cropStage.addEventListener('pointerup', () => (dragState = null));
+  cropStage.addEventListener('pointercancel', () => (dragState = null));
+
+  // Mouse wheel zoom on crop box
+  cropStage.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 0.06 : -0.06;
+      cropZoom.value = String(clamp(Number(cropZoom.value) + step, 1, 2.5).toFixed(2));
+      updateProfilePreview();
+    },
+    { passive: false }
+  );
+
+  document.getElementById('crop-reset').addEventListener('click', () => {
+    cropX.value = '50';
+    cropY.value = '50';
+    cropZoom.value = '1';
+    updateProfilePreview();
+  });
+
   const renderProfileLists = () => {
-    const eduEl = document.getElementById('p-education');
-    eduEl.innerHTML = (p.education || [])
+    document.getElementById('p-education').innerHTML = (p.education || [])
       .map(
         (item, i) => `
       <div class="subitem">
@@ -230,8 +610,7 @@ function renderProfile() {
       )
       .join('');
 
-    const appEl = document.getElementById('p-appointments');
-    appEl.innerHTML = (p.appointments || [])
+    document.getElementById('p-appointments').innerHTML = (p.appointments || [])
       .map(
         (item, i) => `
       <div class="subitem">
@@ -246,8 +625,7 @@ function renderProfile() {
       )
       .join('');
 
-    const skEl = document.getElementById('p-skills');
-    skEl.innerHTML = (p.skills || [])
+    document.getElementById('p-skills').innerHTML = (p.skills || [])
       .map(
         (item, i) => `
       <div class="subitem">
@@ -260,20 +638,6 @@ function renderProfile() {
       )
       .join('');
   };
-
-  renderProfileLists();
-
-  workspace.querySelectorAll('[data-add-list]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const k = btn.dataset.addList;
-      p[k] = p[k] || [];
-      if (k === 'education') p[k].push({ degree: '', institution: '', period: '', detail: '' });
-      if (k === 'appointments') p[k].push({ role: '', institution: '', period: '', detail: '' });
-      if (k === 'skills') p[k].push({ group: '', items: '' });
-      renderProfileLists();
-      bindSublistInputs();
-    });
-  });
 
   const bindSublistInputs = () => {
     workspace.querySelectorAll('[data-rm-list]').forEach((btn) => {
@@ -291,7 +655,27 @@ function renderProfile() {
       };
     });
   };
+
+  renderProfileLists();
   bindSublistInputs();
+
+  workspace.querySelectorAll('[data-add-list]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.addList;
+      p[k] = p[k] || [];
+      if (k === 'education') p[k].push({ degree: '', institution: '', period: '', detail: '' });
+      if (k === 'appointments') p[k].push({ role: '', institution: '', period: '', detail: '' });
+      if (k === 'skills') p[k].push({ group: '', items: '' });
+      renderProfileLists();
+      bindSublistInputs();
+    });
+  });
+
+  // Live preview listener for all profile fields & crop sliders
+  workspace.querySelectorAll('.editor-pane input, .editor-pane textarea').forEach((el) => {
+    if (el.type === 'file') return;
+    el.addEventListener('input', updateProfilePreview);
+  });
 
   document.getElementById('p-avatar-file').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
@@ -299,56 +683,29 @@ function renderProfile() {
     try {
       const url = await uploadFile(file, 'images');
       document.getElementById('p-avatar').value = url;
-      document.getElementById('p-avatar-preview').src = previewUrl(url);
-      showToast('Portrait uploaded! Click Save Profile to apply.');
+      cropX.value = '50';
+      cropY.value = '50';
+      cropZoom.value = '1';
+      updateProfilePreview();
+      showToast('Portrait uploaded! Adjust framing, then click Save Profile.');
     } catch (err) {
       showToast(err.message, true);
     }
   });
 
   document.getElementById('save-profile-btn').addEventListener('click', async () => {
-    const updated = {
-      ...p,
-      name: document.getElementById('p-name').value.trim(),
-      shortHandle: document.getElementById('p-handle').value.trim() || '~rkr',
-      siteTitle: document.getElementById('p-siteTitle').value.trim(),
-      designation: document.getElementById('p-designation').value.trim(),
-      degrees: document.getElementById('p-degrees').value.trim(),
-      department: document.getElementById('p-department').value.trim(),
-      university: document.getElementById('p-university').value.trim(),
-      role: document.getElementById('p-role').value.trim(),
-      affiliation: document.getElementById('p-affiliation').value.trim(),
-      location: document.getElementById('p-location').value.trim(),
-      address: document.getElementById('p-address').value.trim(),
-      phone: document.getElementById('p-phone').value.trim(),
-      email: document.getElementById('p-email').value.trim(),
-      url: document.getElementById('p-url').value.trim(),
-      github: document.getElementById('p-github').value.trim(),
-      scholar: document.getElementById('p-scholar').value.trim(),
-      scholarId: document.getElementById('p-scholarId').value.trim(),
-      researchGate: document.getElementById('p-researchGate').value.trim(),
-      orcid: document.getElementById('p-orcid').value.trim(),
-      linkedin: document.getElementById('p-linkedin').value.trim(),
-      avatar: document.getElementById('p-avatar').value.trim(),
-      description: document.getElementById('p-description').value.trim(),
-      researchInterests: document.getElementById('p-interests').value.split('\n').map((s) => s.trim()).filter(Boolean),
-      bioParagraphs: document.getElementById('p-bio').value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean),
-      officeHours: {
-        schedule: document.getElementById('p-oh-schedule').value.trim(),
-        location: document.getElementById('p-oh-location').value.trim(),
-        note: document.getElementById('p-oh-note').value.trim(),
-      },
-      teachingPhilosophy: document.getElementById('p-philosophy').value.trim(),
-    };
+    const updated = readProfileForm(p);
     try {
       await api('/api/profile', { method: 'PUT', body: JSON.stringify(updated) });
       state.profile = updated;
       await refreshGitStatus();
-      showToast('Profile saved to src/data/profile.json');
+      showToast('Profile & headshot framing saved!');
     } catch (err) {
       showToast(err.message, true);
     }
   });
+
+  updateProfilePreview();
 }
 
 /* ---------- MEDIA LIBRARY ---------- */
@@ -434,11 +791,11 @@ function renderMedia() {
   });
 }
 
-/* ---------- COLLECTION EDITORS ---------- */
+/* ---------- COLLECTION EDITORS WITH LIVE PREVIEWS ---------- */
 const COLLECTION_META = {
   blog: {
     label: 'Blog Posts',
-    desc: 'Write Distill-style technical essays with KaTeX math, <Sidenote>, and images.',
+    desc: 'Write Distill-style technical essays with KaTeX math, <Sidenote>, and live preview.',
     itemTitle: (i) => i.data.title || i.slug,
     itemMeta: (i) => `${i.data.date || ''} ${i.data.draft ? '· DRAFT' : ''}`,
     defaultData: () => ({
@@ -447,7 +804,7 @@ const COLLECTION_META = {
       date: new Date().toISOString().slice(0, 10),
       tags: [],
       author: state.profile?.name || 'Raihan Kabir',
-      affiliation: 'CS & Math Lecturer · MSc Candidate',
+      affiliation: 'Lecturer in CS & Mathematics',
       readingTime: '6 min read',
       featured: false,
       draft: false,
@@ -456,7 +813,7 @@ const COLLECTION_META = {
   },
   publications: {
     label: 'Publications',
-    desc: 'Manage published papers, preprints under review, upcoming manuscripts, PDFs, and BibTeX.',
+    desc: 'Manage published papers, preprints, upcoming manuscripts, PDFs, and BibTeX.',
     itemTitle: (i) => i.data.title || i.slug,
     itemMeta: (i) => `${i.data.year || ''} · ${i.data.status || ''}`,
     defaultData: () => ({
@@ -479,7 +836,7 @@ const COLLECTION_META = {
   },
   courses: {
     label: 'Teaching (~rkr)',
-    desc: 'Manage MIT OpenCourseWare-style course pages, lectures, slides, notes, and problem sets.',
+    desc: 'Manage MIT OpenCourseWare-style course pages, lectures, slides, notes, and assignments.',
     itemTitle: (i) => `${i.data.code || ''} ${i.data.title || i.slug}`.trim(),
     itemMeta: (i) => `${i.data.term || ''} · ${i.data.status || ''}`,
     defaultData: () => ({
@@ -491,7 +848,7 @@ const COLLECTION_META = {
       summary: '',
       schedule: '',
       room: '',
-      officeHours: 'Sun & Tue, 2:00 PM – 4:00 PM',
+      officeHours: '',
       ta: '',
       prerequisites: '',
       announcements: [],
@@ -503,7 +860,7 @@ const COLLECTION_META = {
   },
   projects: {
     label: 'Projects',
-    desc: 'Manage paco.me-style developer projects, tools, and experiments.',
+    desc: 'Manage developer projects, tools, and experiments.',
     itemTitle: (i) => i.data.title || i.slug,
     itemMeta: (i) => `${i.data.category || ''} · ${i.data.year || ''}`,
     defaultData: () => ({
@@ -551,6 +908,150 @@ const COLLECTION_META = {
   },
 };
 
+function renderCollectionPreviewHtml(name, data, body) {
+  if (name === 'blog') {
+    return `
+      <div class="pv-blog-title">${esc(data.title || 'Untitled Article')}</div>
+      <div class="pv-blog-desc">${esc(data.description || '')}</div>
+      <div class="pv-byline">
+        <div><strong>Author</strong>${esc(data.author)}</div>
+        <div><strong>Affiliation</strong>${esc(data.affiliation)}</div>
+        <div><strong>Published</strong>${esc(data.date)}</div>
+        <div><strong>Reading Time</strong>${esc(data.readingTime)}</div>
+      </div>
+      ${(data.tags || []).length ? `<div class="pv-chips" style="margin-bottom:0.9rem">${data.tags.map((t) => `<span class="pv-tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+      <div class="pv-prose">${renderMarkdownPreview(body)}</div>
+      ${data.citation ? `<div class="pv-bibtex">${esc(data.citation)}</div>` : ''}`;
+  }
+
+  if (name === 'publications') {
+    const authors = (data.authors || []).map((a) =>
+      a.toLowerCase().includes('raihan') ? `<strong>${esc(a)}</strong>` : esc(a)
+    ).join(', ');
+    return `
+      <div class="pv-pub">
+        <div style="display:flex;gap:0.45rem;margin-bottom:0.5rem;flex-wrap:wrap">
+          <span class="pv-badge">${esc(data.venueShort || data.year)}</span>
+          <span class="pv-tag">${esc(data.status)}</span>
+          ${data.selected ? '<span class="pv-badge">Selected on Homepage</span>' : ''}
+        </div>
+        <h3 style="font-size:1.05rem;margin-bottom:0.25rem">${esc(data.title || 'Paper Title')}</h3>
+        <div style="font-size:0.88rem;color:var(--text)">${authors || 'Authors'}</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem"><em>${esc(data.venue)}</em> · ${esc(data.year)}</div>
+        <div class="pv-chips" style="margin-top:0.65rem">
+          <span class="pv-chip">Abstract</span>
+          <span class="pv-chip">BibTeX</span>
+          ${data.pdf ? '<span class="pv-chip">PDF</span>' : ''}
+          ${data.arxiv ? '<span class="pv-chip">arXiv</span>' : ''}
+          ${data.code ? '<span class="pv-chip">Code</span>' : ''}
+          ${data.slides ? '<span class="pv-chip">Slides</span>' : ''}
+        </div>
+        ${data.abstract ? `<p style="font-size:0.84rem;color:var(--text-muted);margin-top:0.75rem;line-height:1.55">${esc(data.abstract)}</p>` : ''}
+        ${data.bibtex ? `<div class="pv-bibtex">${esc(data.bibtex)}</div>` : ''}
+      </div>`;
+  }
+
+  if (name === 'projects') {
+    return `
+      <div class="pv-pub">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem">
+          <strong style="font-size:1rem;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:4px">${esc(data.title || 'project-name')}</strong>
+          <span style="font-size:0.78rem;color:var(--text-faint)">${esc(data.year)}</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0.4rem 0">${esc(data.summary || 'One-line summary')}</p>
+        <div class="pv-chips">
+          <span class="pv-badge">${esc(data.category)}</span>
+          <span class="pv-tag">${esc(data.status)}</span>
+          ${(data.stack || []).map((s) => `<span class="pv-tag">${esc(s)}</span>`).join('')}
+        </div>
+        ${body ? `<div class="pv-prose" style="margin-top:0.85rem;border-top:1px solid var(--border);padding-top:0.65rem">${renderMarkdownPreview(body)}</div>` : ''}
+      </div>`;
+  }
+
+  if (name === 'events') {
+    const photos = data.photos || [];
+    return `
+      <div>
+        <div style="display:flex;gap:0.5rem;align-items:center;font-size:0.78rem;color:var(--text-muted);margin-bottom:0.4rem;flex-wrap:wrap">
+          <span class="pv-badge">${esc(data.category)}</span>
+          <span>${esc(data.date)}</span>
+          <span>· ${esc(data.location)}</span>
+        </div>
+        <h3 style="font-size:1.2rem;margin-bottom:0.35rem">${esc(data.title || 'Event Title')}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0">${esc(data.description)}</p>
+        ${
+          photos.length
+            ? `<div class="pv-event-grid">${photos
+                .map(
+                  (ph) => `
+                <div class="pv-event-tile">
+                  <img src="${esc(previewUrl(ph.src))}" alt="${esc(ph.caption)}" />
+                  ${ph.caption ? `<div>${esc(ph.caption)}</div>` : ''}
+                </div>`
+                )
+                .join('')}</div>`
+            : data.coverImage
+            ? `<div class="pv-event-grid"><div class="pv-event-tile"><img src="${esc(previewUrl(data.coverImage))}" alt="Cover" /></div></div>`
+            : '<p class="hint" style="margin-top:0.75rem">Upload photos to preview the gallery.</p>'
+        }
+      </div>`;
+  }
+
+  if (name === 'milestones') {
+    return `
+      <div class="pv-pub">
+        <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.35rem">
+          <span class="pv-badge">${esc(data.category)}</span>
+          <span style="font-size:0.78rem;color:var(--text-faint)">${esc(data.date)}</span>
+          ${data.organization ? `<span style="font-size:0.78rem;color:var(--text-muted)">· ${esc(data.organization)}</span>` : ''}
+        </div>
+        <h3 style="font-size:1.05rem;margin-bottom:0.25rem">${esc(data.title || 'Milestone Title')}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0">${esc(data.summary)}</p>
+        ${data.pinned ? '<div style="margin-top:0.55rem"><span class="pv-tag">Pinned to Homepage News</span></div>' : ''}
+      </div>`;
+  }
+
+  if (name === 'courses') {
+    return `
+      <div class="pv-course-banner">
+        <div style="font-size:0.75rem;color:#b9cedb">/~rkr · ${esc(data.term)} · ${esc(data.level)}</div>
+        <h3>${esc(data.code || 'CODE')}: ${esc(data.title || 'Course Title')}</h3>
+        <p style="font-size:0.82rem;color:#d6e6f0;margin:0">${esc(data.summary)}</p>
+        <div style="font-size:0.74rem;color:#b9cedb;margin-top:0.5rem">${esc(data.schedule)}${data.room ? ` · ${esc(data.room)}` : ''}</div>
+      </div>
+      ${
+        (data.announcements || []).length
+          ? `<div class="pv-sidenote"><strong>Latest Announcement</strong>${esc(data.announcements[0].date)} — ${esc(data.announcements[0].text)}</div>`
+          : ''
+      }
+      <div class="pv-prose">${renderMarkdownPreview(body)}</div>
+      ${
+        (data.lectures || []).length
+          ? `<h4 style="margin:1rem 0 0.25rem;font-size:0.9rem">Lecture Schedule (${data.lectures.length})</h4>
+             <table class="pv-table">
+               <thead><tr><th>Week</th><th>Topic</th><th>Materials</th></tr></thead>
+               <tbody>${data.lectures
+                 .map(
+                   (l) => `<tr><td>${esc(l.week)}</td><td>${esc(l.topic)}</td><td>${[l.slides ? 'Slides' : '', l.notes ? 'Notes' : '', l.code ? 'Code' : ''].filter(Boolean).join(', ') || '—'}</td></tr>`
+                 )
+                 .join('')}</tbody>
+             </table>`
+          : ''
+      }
+      ${
+        (data.assignments || []).length
+          ? `<h4 style="margin:1rem 0 0.25rem;font-size:0.9rem">Assignments (${data.assignments.length})</h4>
+             <table class="pv-table">
+               <thead><tr><th>Title</th><th>Due</th></tr></thead>
+               <tbody>${data.assignments.map((a) => `<tr><td>${esc(a.title)}</td><td>${esc(a.due)}</td></tr>`).join('')}</tbody>
+             </table>`
+          : ''
+      }`;
+  }
+
+  return '';
+}
+
 function renderCollection(name) {
   const meta = COLLECTION_META[name];
   const items = state.collections[name] || [];
@@ -564,7 +1065,10 @@ function renderCollection(name) {
         <h1>${esc(meta.label)}</h1>
         <p>${esc(meta.desc)}</p>
       </div>
-      <button type="button" class="btn btn-primary" id="btn-new-entry">+ New ${esc(meta.label.replace(/s$/, ''))}</button>
+      <div class="card__actions">
+        ${viewToggleHtml()}
+        <button type="button" class="btn btn-primary" id="btn-new-entry">+ New ${esc(meta.label.replace(/s$/, ''))}</button>
+      </div>
     </div>
 
     <div class="split">
@@ -611,10 +1115,13 @@ function renderCollection(name) {
 
 function renderEntryEditor(container, name, entry, originalSlug) {
   const d = entry.data;
+  const localUrl = localSiteUrlFor(name, originalSlug);
+
   const headerHtml = `
     <div class="card__head">
       <h3>${state.isNew ? 'Create New Entry' : `Editing: ${esc(originalSlug)}`}</h3>
       <div class="card__actions">
+        ${!state.isNew ? `<a href="${esc(localUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Site ↗</a>` : ''}
         ${!state.isNew ? `<button type="button" class="btn btn-danger btn-sm" id="btn-delete-entry">Delete</button>` : ''}
         <button type="button" class="btn btn-primary" id="btn-save-entry">Save Entry</button>
       </div>
@@ -622,7 +1129,6 @@ function renderEntryEditor(container, name, entry, originalSlug) {
   `;
 
   let fieldsHtml = '';
-
   if (name === 'blog') {
     fieldsHtml = `
       <div class="form-grid">
@@ -638,7 +1144,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
           <label class="field-check"><input type="checkbox" id="f-featured" ${d.featured ? 'checked' : ''} /> Featured</label>
           <label class="field-check"><input type="checkbox" id="f-draft" ${d.draft ? 'checked' : ''} /> Draft (hidden on live site)</label>
         </div>
-        <label class="field full"><span>Custom BibTeX Citation (optional)</span><textarea id="f-citation" class="code-area" style="min-height:90px">${esc(d.citation)}</textarea></label>
+        <label class="field full"><span>Custom BibTeX Citation (optional)</span><textarea id="f-citation" class="code-area" style="min-height:85px">${esc(d.citation)}</textarea></label>
         <div class="field full">
           <span>Article Body (Markdown / MDX with KaTeX math)</span>
           <div class="toolbar">
@@ -646,7 +1152,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
             <button type="button" class="btn btn-outline btn-sm" id="ins-math">+ Math Block</button>
             <label class="btn btn-outline btn-sm file-btn">+ Upload &amp; Insert Image<input type="file" accept="image/*" id="ins-image-file" /></label>
           </div>
-          <textarea id="f-body" class="code-area" style="min-height:320px">${esc(entry.body)}</textarea>
+          <textarea id="f-body" class="code-area" style="min-height:300px">${esc(entry.body)}</textarea>
         </div>
       </div>`;
   } else if (name === 'publications') {
@@ -790,7 +1296,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
         <label class="field"><span>Office Hours</span><input type="text" id="f-officeHours" value="${esc(d.officeHours)}" /></label>
         <label class="field"><span>TA / Grader</span><input type="text" id="f-ta" value="${esc(d.ta)}" /></label>
         <label class="field"><span>Prerequisites</span><input type="text" id="f-prerequisites" value="${esc(d.prerequisites)}" /></label>
-        <label class="field full"><span>Syllabus &amp; Policies (Markdown)</span><textarea id="f-body" class="code-area" style="min-height:150px">${esc(entry.body)}</textarea></label>
+        <label class="field full"><span>Syllabus &amp; Policies (Markdown)</span><textarea id="f-body" class="code-area" style="min-height:140px">${esc(entry.body)}</textarea></label>
       </div>
       <div class="card" style="margin-top:1rem">
         <div class="card__head"><h3>Announcements</h3><button type="button" class="btn btn-outline btn-sm" data-c-add="announcements">+ Add</button></div>
@@ -814,7 +1320,130 @@ function renderEntryEditor(container, name, entry, originalSlug) {
       </div>`;
   }
 
-  container.innerHTML = `<div class="card">${headerHtml}${fieldsHtml}</div>`;
+  container.innerHTML = `
+    <div class="editor-split" id="entry-split" data-mode="${state.viewMode}">
+      <div class="editor-pane">
+        <div class="card">${headerHtml}${fieldsHtml}</div>
+      </div>
+      <aside class="preview-pane">
+        <div class="preview-pane__head">
+          <span>Live Preview</span>
+          <span>${esc(COLLECTION_META[name].label)}</span>
+        </div>
+        <div class="preview-pane__body" id="entry-preview-body"></div>
+      </aside>
+    </div>`;
+
+  bindViewToggle(document.getElementById('entry-split'));
+
+  const val = (id) => document.getElementById(id)?.value ?? '';
+  const checked = (id) => Boolean(document.getElementById(id)?.checked);
+  const csv = (id) => val(id).split(',').map((s) => s.trim()).filter(Boolean);
+
+  function collectFormData() {
+    if (name === 'blog') {
+      return {
+        title: val('f-title'),
+        description: val('f-description'),
+        date: val('f-date'),
+        tags: csv('f-tags'),
+        author: val('f-author'),
+        affiliation: val('f-affiliation'),
+        readingTime: val('f-readingTime'),
+        featured: checked('f-featured'),
+        draft: checked('f-draft'),
+        citation: val('f-citation'),
+      };
+    }
+    if (name === 'publications') {
+      return {
+        title: val('f-title'),
+        authors: csv('f-authors'),
+        venue: val('f-venue'),
+        venueShort: val('f-venueShort'),
+        year: Number(val('f-year')),
+        status: val('f-status'),
+        selected: checked('f-selected'),
+        abstract: val('f-abstract'),
+        bibtex: val('f-bibtex'),
+        pdf: val('f-pdf'),
+        code: val('f-code'),
+        arxiv: val('f-arxiv'),
+        doi: val('f-doi'),
+        slides: val('f-slides'),
+        tags: csv('f-tags'),
+      };
+    }
+    if (name === 'projects') {
+      return {
+        title: val('f-title'),
+        summary: val('f-summary'),
+        category: val('f-category'),
+        year: val('f-year'),
+        stack: csv('f-stack'),
+        repo: val('f-repo'),
+        demo: val('f-demo'),
+        status: val('f-status'),
+        featured: checked('f-featured'),
+        order: Number(val('f-order') || 100),
+      };
+    }
+    if (name === 'milestones') {
+      return {
+        title: val('f-title'),
+        date: val('f-date'),
+        category: val('f-category'),
+        organization: val('f-organization'),
+        summary: val('f-summary'),
+        link: val('f-link'),
+        pinned: checked('f-pinned'),
+      };
+    }
+    if (name === 'events') {
+      return {
+        title: val('f-title'),
+        date: val('f-date'),
+        location: val('f-location'),
+        category: val('f-category'),
+        description: val('f-description'),
+        coverImage: val('f-coverImage') || d.photos?.[0]?.src || '',
+        photos: d.photos || [],
+      };
+    }
+    if (name === 'courses') {
+      return {
+        code: val('f-code'),
+        title: val('f-title'),
+        term: val('f-term'),
+        level: val('f-level'),
+        status: val('f-status'),
+        summary: val('f-summary'),
+        schedule: val('f-schedule'),
+        room: val('f-room'),
+        officeHours: val('f-officeHours'),
+        ta: val('f-ta'),
+        prerequisites: val('f-prerequisites'),
+        announcements: d.announcements || [],
+        grading: d.grading || [],
+        lectures: d.lectures || [],
+        assignments: d.assignments || [],
+        resources: d.resources || [],
+      };
+    }
+    return {};
+  }
+
+  const previewBody = document.getElementById('entry-preview-body');
+  const updateEntryPreview = () => {
+    previewBody.innerHTML = renderCollectionPreviewHtml(name, collectFormData(), val('f-body'));
+    renderMath(previewBody);
+  };
+
+  container.querySelectorAll('.editor-pane input, .editor-pane textarea, .editor-pane select').forEach((el) => {
+    if (el.type === 'file') return;
+    el.addEventListener('input', updateEntryPreview);
+    el.addEventListener('change', updateEntryPreview);
+  });
 
   // Wire blog quick inserts
   if (name === 'blog') {
@@ -824,6 +1453,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
       const end = bodyEl.selectionEnd ?? start;
       bodyEl.value = bodyEl.value.slice(0, start) + snippet + bodyEl.value.slice(end);
       bodyEl.focus();
+      updateEntryPreview();
     };
     document.getElementById('ins-sidenote').onclick = () => {
       if (!bodyEl.value.includes("import Sidenote from '../../components/Sidenote.astro'")) {
@@ -852,6 +1482,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
       if (!file) return;
       try {
         document.getElementById('f-pdf').value = await uploadFile(file, 'files');
+        updateEntryPreview();
         showToast('Paper PDF uploaded!');
       } catch (err) {
         showToast(err.message, true);
@@ -862,6 +1493,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
       if (!file) return;
       try {
         document.getElementById('f-slides').value = await uploadFile(file, 'files');
+        updateEntryPreview();
         showToast('Slides uploaded!');
       } catch (err) {
         showToast(err.message, true);
@@ -891,7 +1523,10 @@ function renderEntryEditor(container, name, entry, originalSlug) {
         .join('') || '<p class="hint">No photos yet — upload one or more images above.</p>';
 
       grid.querySelectorAll('[data-ev-cap]').forEach((inp) => {
-        inp.oninput = () => (d.photos[Number(inp.dataset.evCap)].caption = inp.value);
+        inp.oninput = () => {
+          d.photos[Number(inp.dataset.evCap)].caption = inp.value;
+          updateEntryPreview();
+        };
       });
       grid.querySelectorAll('[data-ev-cover]').forEach((btn) => {
         btn.onclick = () => {
@@ -900,6 +1535,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
           const prev = document.getElementById('ev-cover-preview');
           prev.src = previewUrl(src);
           prev.style.display = 'block';
+          updateEntryPreview();
           showToast('Cover image updated');
         };
       });
@@ -907,6 +1543,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
         btn.onclick = () => {
           d.photos.splice(Number(btn.dataset.evRm), 1);
           renderPhotos();
+          updateEntryPreview();
         };
       });
     };
@@ -921,6 +1558,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
         const prev = document.getElementById('ev-cover-preview');
         prev.src = previewUrl(url);
         prev.style.display = 'block';
+        updateEntryPreview();
         showToast('Cover image uploaded!');
       } catch (err) {
         showToast(err.message, true);
@@ -942,6 +1580,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
           }
         }
         renderPhotos();
+        updateEntryPreview();
         showToast(`Added ${files.length} photo${files.length === 1 ? '' : 's'}!`);
       } catch (err) {
         showToast(err.message, true);
@@ -1063,6 +1702,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
         inp.oninput = () => {
           const [k, idx, f] = inp.dataset.cBind.split('.');
           d[k][Number(idx)][f] = inp.value;
+          updateEntryPreview();
         };
       });
       container.querySelectorAll('[data-c-rm]').forEach((btn) => {
@@ -1070,6 +1710,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
           const [k, idx] = btn.dataset.cRm.split(':');
           d[k].splice(Number(idx), 1);
           renderCourseLists();
+          updateEntryPreview();
         };
       });
       container.querySelectorAll('[data-c-upload]').forEach((inp) => {
@@ -1081,6 +1722,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
             const [k, idx, f] = inp.dataset.cUpload.split('.');
             d[k][Number(idx)][f] = url;
             renderCourseLists();
+            updateEntryPreview();
             showToast('Course file uploaded!');
           } catch (err) {
             showToast(err.message, true);
@@ -1100,6 +1742,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
         if (k === 'assignments') d.assignments.push({ title: '', released: '', due: '', link: '', solutions: '' });
         if (k === 'resources') d.resources.push({ type: 'Textbook', title: '', description: '', url: '' });
         renderCourseLists();
+        updateEntryPreview();
       };
     });
   }
@@ -1122,96 +1765,7 @@ function renderEntryEditor(container, name, entry, originalSlug) {
 
   // Save entry
   document.getElementById('btn-save-entry').onclick = async () => {
-    const val = (id) => document.getElementById(id)?.value ?? '';
-    const checked = (id) => Boolean(document.getElementById(id)?.checked);
-    const csv = (id) => val(id).split(',').map((s) => s.trim()).filter(Boolean);
-
-    let outData = {};
-    if (name === 'blog') {
-      outData = {
-        title: val('f-title'),
-        description: val('f-description'),
-        date: val('f-date'),
-        tags: csv('f-tags'),
-        author: val('f-author'),
-        affiliation: val('f-affiliation'),
-        readingTime: val('f-readingTime'),
-        featured: checked('f-featured'),
-        draft: checked('f-draft'),
-        citation: val('f-citation'),
-      };
-    } else if (name === 'publications') {
-      outData = {
-        title: val('f-title'),
-        authors: csv('f-authors'),
-        venue: val('f-venue'),
-        venueShort: val('f-venueShort'),
-        year: Number(val('f-year')),
-        status: val('f-status'),
-        selected: checked('f-selected'),
-        abstract: val('f-abstract'),
-        bibtex: val('f-bibtex'),
-        pdf: val('f-pdf'),
-        code: val('f-code'),
-        arxiv: val('f-arxiv'),
-        doi: val('f-doi'),
-        slides: val('f-slides'),
-        tags: csv('f-tags'),
-      };
-    } else if (name === 'projects') {
-      outData = {
-        title: val('f-title'),
-        summary: val('f-summary'),
-        category: val('f-category'),
-        year: val('f-year'),
-        stack: csv('f-stack'),
-        repo: val('f-repo'),
-        demo: val('f-demo'),
-        status: val('f-status'),
-        featured: checked('f-featured'),
-        order: Number(val('f-order') || 100),
-      };
-    } else if (name === 'milestones') {
-      outData = {
-        title: val('f-title'),
-        date: val('f-date'),
-        category: val('f-category'),
-        organization: val('f-organization'),
-        summary: val('f-summary'),
-        link: val('f-link'),
-        pinned: checked('f-pinned'),
-      };
-    } else if (name === 'events') {
-      outData = {
-        title: val('f-title'),
-        date: val('f-date'),
-        location: val('f-location'),
-        category: val('f-category'),
-        description: val('f-description'),
-        coverImage: val('f-coverImage') || d.photos?.[0]?.src || '',
-        photos: d.photos || [],
-      };
-    } else if (name === 'courses') {
-      outData = {
-        code: val('f-code'),
-        title: val('f-title'),
-        term: val('f-term'),
-        level: val('f-level'),
-        status: val('f-status'),
-        summary: val('f-summary'),
-        schedule: val('f-schedule'),
-        room: val('f-room'),
-        officeHours: val('f-officeHours'),
-        ta: val('f-ta'),
-        prerequisites: val('f-prerequisites'),
-        announcements: d.announcements || [],
-        grading: d.grading || [],
-        lectures: d.lectures || [],
-        assignments: d.assignments || [],
-        resources: d.resources || [],
-      };
-    }
-
+    const outData = collectFormData();
     const rawSlug = val('f-slug').trim() || slugify(name === 'courses' ? outData.code : outData.title);
     const bodyText = val('f-body');
 
@@ -1235,6 +1789,8 @@ function renderEntryEditor(container, name, entry, originalSlug) {
       showToast(err.message, true);
     }
   };
+
+  updateEntryPreview();
 }
 
 /* ---------- PUBLISH & BUILD MODALS ---------- */

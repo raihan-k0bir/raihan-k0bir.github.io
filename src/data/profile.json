@@ -4,7 +4,7 @@
   "siteTitle": "Raihan Kabir Rifat",
   "description": "Personal academic website, Distill-inspired technical blog, software projects, publications, events gallery, and ~rkr courseware portal.",
   "url": "https://raihan-k0bir.github.io",
-  "designation": "Lecturer in Computer Science & Mathematics",
+  "designation": "Lecturer in Computer Science and Mathematics",
   "degrees": "M.Sc Candidate in Computer Science & Engineering (CU) · BSc in Computer Science & Engineering (CU)",
   "department": "Department of Computer Science and Mathematics",
   "university": "Bangladesh Agricultural University",
@@ -14,6 +14,11 @@
   "address": "3rd Floor, Dean Office, Faculty of Agricultural Engineering & Technology, Bangladesh Agricultural University, Mymensingh-2202",
   "phone": "+880 1997428011",
   "avatar": "/images/uploads/250476.jpg",
+  "avatarCrop": {
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
   "email": "raihan.csm@bau.edu.bd",
   "github": "https://github.com/raihan-k0bir",
   "scholar": "https://scholar.google.com/",

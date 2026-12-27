@@ -35,33 +35,105 @@ const latestPosts = blogs
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 4);
 
+const crop = siteConfig.avatarCrop ?? { x: 50, y: 50, zoom: 1 };
+const avatarStyle = `--avatar-x:${crop.x}%;--avatar-y:${crop.y}%;--avatar-zoom:${crop.zoom};`;
+
 function formatShortDate(d: Date): string {
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 ---
 
 <BaseLayout>
-  <!-- Distill typography + full academic designation & contact card -->
+  <!-- Unified academic hero: headshot directly alongside name, designation, degrees, contact & profiles -->
   <section class="hero">
-    <div class="container hero__grid">
-      <div class="hero__text">
-        <h1 class="hero__title">{siteConfig.name}</h1>
-
-        <div class="hero__credentials">
-          <p class="hero__designation">
-            <Icon name="building" size={16} class="cred-icon" />
-            <span><strong>{siteConfig.designation}</strong></span>
-          </p>
-          <p class="hero__credential-row">
-            <Icon name="graduation-cap" size={16} class="cred-icon" />
-            <span>{siteConfig.degrees}</span>
-          </p>
-          <p class="hero__credential-row">
-            <Icon name="map-pin" size={16} class="cred-icon" />
-            <span>{siteConfig.department}, {siteConfig.university}</span>
-          </p>
+    <div class="container hero__wrap">
+      <div class="hero__identity">
+        <div class="hero__avatar-frame">
+          <img
+            src={withBase(siteConfig.avatar)}
+            alt={`Portrait of ${siteConfig.name}`}
+            class="hero__avatar-img"
+            style={avatarStyle}
+            width="188"
+            height="188"
+          />
         </div>
 
+        <div class="hero__meta">
+          <h1 class="hero__title">{siteConfig.name}</h1>
+
+          <div class="hero__credentials">
+            <p class="hero__designation">
+              <Icon name="building" size={15} class="cred-icon" />
+              <span><strong>{siteConfig.designation}</strong></span>
+            </p>
+            <p class="hero__credential-row">
+              <Icon name="graduation-cap" size={15} class="cred-icon" />
+              <span>{siteConfig.degrees}</span>
+            </p>
+            <p class="hero__credential-row">
+              <Icon name="map-pin" size={15} class="cred-icon" />
+              <span>{siteConfig.department}, {siteConfig.university}</span>
+            </p>
+          </div>
+
+          <ul class="hero__contact-row">
+            <li>
+              <Icon name="mail" size={14} class="contact-icon" />
+              <a href={`mailto:${siteConfig.email}`} class="accent-link">{siteConfig.email}</a>
+            </li>
+            {siteConfig.phone && (
+              <li>
+                <Icon name="phone" size={14} class="contact-icon" />
+                <span>{siteConfig.phone}</span>
+              </li>
+            )}
+            {siteConfig.address && (
+              <li>
+                <Icon name="map-pin" size={14} class="contact-icon" />
+                <span>{siteConfig.address}</span>
+              </li>
+            )}
+          </ul>
+
+          <div class="hero__profiles">
+            {siteConfig.scholar && (
+              <a href={siteConfig.scholar} target="_blank" rel="noopener noreferrer" class="profile-chip">
+                <Icon name="graduation-cap" size={13} />
+                <span>
+                  Google Scholar{siteConfig.scholarId ? ` (${siteConfig.scholarId})` : ''}
+                </span>
+              </a>
+            )}
+            {siteConfig.researchGate && (
+              <a href={siteConfig.researchGate} target="_blank" rel="noopener noreferrer" class="profile-chip">
+                <Icon name="globe" size={13} />
+                <span>ResearchGate</span>
+              </a>
+            )}
+            {siteConfig.github && (
+              <a href={siteConfig.github} target="_blank" rel="noopener noreferrer" class="profile-chip">
+                <Icon name="github" size={13} />
+                <span>GitHub</span>
+              </a>
+            )}
+            {siteConfig.orcid && (
+              <a href={siteConfig.orcid} target="_blank" rel="noopener noreferrer" class="profile-chip">
+                <Icon name="book" size={13} />
+                <span>ORCID</span>
+              </a>
+            )}
+            {siteConfig.linkedin && (
+              <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer" class="profile-chip">
+                <Icon name="globe" size={13} />
+                <span>LinkedIn</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__body">
         <div class="hero__bio">
           {siteConfig.bioParagraphs.map((para) => (
             <p>{para}</p>
@@ -83,89 +155,6 @@ function formatShortDate(d: Date): string {
           <a href={withBase('/cv')} class="btn-outline">Curriculum Vitae</a>
         </div>
       </div>
-
-      <aside class="hero__profile">
-        <div class="portrait-card">
-          <img
-            src={withBase(siteConfig.avatar)}
-            alt={`Portrait of ${siteConfig.name}`}
-            class="portrait-card__img"
-            width="285"
-            height="285"
-          />
-
-          <div class="portrait-card__details">
-            <h2 class="portrait-card__heading">Contact &amp; Address</h2>
-            <ul class="contact-list">
-              <li>
-                <Icon name="mail" size={14} class="contact-icon" />
-                <a href={`mailto:${siteConfig.email}`} class="accent-link">{siteConfig.email}</a>
-              </li>
-              {siteConfig.phone && (
-                <li>
-                  <Icon name="phone" size={14} class="contact-icon" />
-                  <span>{siteConfig.phone}</span>
-                </li>
-              )}
-              {siteConfig.address && (
-                <li>
-                  <Icon name="map-pin" size={14} class="contact-icon" />
-                  <span>{siteConfig.address}</span>
-                </li>
-              )}
-            </ul>
-
-            <h2 class="portrait-card__heading">Academic &amp; Profiles</h2>
-            <ul class="contact-list">
-              {siteConfig.scholar && (
-                <li>
-                  <Icon name="graduation-cap" size={14} class="contact-icon" />
-                  <span>
-                    <a href={siteConfig.scholar} target="_blank" rel="noopener noreferrer" class="accent-link">
-                      Google Scholar
-                    </a>
-                    {siteConfig.scholarId && (
-                      <span class="profile-id"> (ID: {siteConfig.scholarId})</span>
-                    )}
-                  </span>
-                </li>
-              )}
-              {siteConfig.researchGate && (
-                <li>
-                  <Icon name="globe" size={14} class="contact-icon" />
-                  <a href={siteConfig.researchGate} target="_blank" rel="noopener noreferrer" class="accent-link">
-                    ResearchGate
-                  </a>
-                </li>
-              )}
-              {siteConfig.github && (
-                <li>
-                  <Icon name="github" size={14} class="contact-icon" />
-                  <a href={siteConfig.github} target="_blank" rel="noopener noreferrer" class="accent-link">
-                    GitHub (@raihan-k0bir)
-                  </a>
-                </li>
-              )}
-              {siteConfig.orcid && (
-                <li>
-                  <Icon name="book" size={14} class="contact-icon" />
-                  <a href={siteConfig.orcid} target="_blank" rel="noopener noreferrer" class="accent-link">
-                    ORCID
-                  </a>
-                </li>
-              )}
-              {siteConfig.linkedin && (
-                <li>
-                  <Icon name="globe" size={14} class="contact-icon" />
-                  <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer" class="accent-link">
-                    LinkedIn
-                  </a>
-                </li>
-              )}
-            </ul>
-          </div>
-        </div>
-      </aside>
     </div>
   </section>
 
@@ -290,45 +279,73 @@ function formatShortDate(d: Date): string {
 
 <style>
   .hero {
-    padding: 3.5rem 0 3rem;
+    padding: 3.25rem 0 2.75rem;
     background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg) 100%);
     border-bottom: 1px solid var(--border);
   }
 
-  .hero__grid {
+  .hero__wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.85rem;
+  }
+
+  .hero__identity {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 290px;
-    gap: 2.75rem;
-    align-items: start;
+    grid-template-columns: 188px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .hero__avatar-frame {
+    width: 188px;
+    height: 188px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-soft);
+    flex-shrink: 0;
+  }
+
+  .hero__avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--avatar-x, 50%) var(--avatar-y, 50%);
+    transform: scale(var(--avatar-zoom, 1));
+    transform-origin: var(--avatar-x, 50%) var(--avatar-y, 50%);
+    display: block;
+  }
+
+  .hero__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+    min-width: 0;
   }
 
   .hero__title {
-    font-size: clamp(2.15rem, 4vw, 2.85rem);
+    font-size: clamp(2rem, 3.8vw, 2.65rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.15;
+    line-height: 1.12;
     color: var(--text-strong);
   }
 
   .hero__credentials {
-    margin-top: 0.9rem;
     display: flex;
     flex-direction: column;
-    gap: 0.42rem;
-    padding: 0.85rem 1rem;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    gap: 0.3rem;
   }
 
   .hero__designation,
   .hero__credential-row {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: 0.48rem;
     font-size: 0.94rem;
-    line-height: 1.45;
+    line-height: 1.42;
     color: var(--text);
   }
 
@@ -340,98 +357,88 @@ function formatShortDate(d: Date): string {
   :global(.cred-icon) {
     color: var(--accent);
     flex-shrink: 0;
-    margin-top: 0.22rem;
+    margin-top: 0.2rem;
+  }
+
+  .hero__contact-row {
+    list-style: none;
+    margin: 0.1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .hero__contact-row li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+  }
+
+  :global(.contact-icon) {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .hero__profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-top: 0.15rem;
+  }
+
+  .profile-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.26rem 0.62rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-strong);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--ease), color var(--ease), background-color var(--ease);
+  }
+
+  .profile-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .hero__body {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
   }
 
   .hero__bio {
-    margin-top: 1.15rem;
     display: flex;
     flex-direction: column;
-    gap: 0.78rem;
+    gap: 0.72rem;
     color: var(--text);
     font-size: 0.98rem;
     line-height: 1.68;
-    max-width: 60ch;
+    max-width: 74ch;
   }
 
   .hero__interests {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 1.2rem;
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.55rem;
-    margin-top: 1.5rem;
-  }
-
-  .portrait-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg);
-    box-shadow: var(--shadow-soft);
-  }
-
-  .portrait-card__img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-  }
-
-  .portrait-card__details {
-    padding: 0.95rem 1.05rem 1.1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .portrait-card__heading {
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-faint);
-    margin-top: 0.35rem;
-    padding-bottom: 0.28rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .portrait-card__heading:first-child {
-    margin-top: 0;
-  }
-
-  .contact-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    font-size: 0.83rem;
-    line-height: 1.42;
-    color: var(--text-muted);
-  }
-
-  .contact-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    word-break: break-word;
-  }
-
-  :global(.contact-icon) {
-    color: var(--accent);
-    flex-shrink: 0;
-    margin-top: 0.16rem;
-  }
-
-  .profile-id {
-    color: var(--text-faint);
-    font-size: 0.78rem;
+    margin-top: 0.15rem;
   }
 
   /* News list */
@@ -606,13 +613,15 @@ function formatShortDate(d: Date): string {
     white-space: nowrap;
   }
 
-  @media (max-width: 820px) {
-    .hero__grid {
+  @media (max-width: 720px) {
+    .hero__identity {
       grid-template-columns: 1fr;
+      gap: 1.25rem;
     }
 
-    .hero__profile {
-      max-width: 340px;
+    .hero__avatar-frame {
+      width: 140px;
+      height: 140px;
     }
 
     .course-grid {

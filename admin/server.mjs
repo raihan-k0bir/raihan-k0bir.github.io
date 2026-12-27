@@ -13,6 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const CONTENT_DIR = path.join(ROOT, 'src', 'content');
 const PROFILE_PATH = path.join(ROOT, 'src', 'data', 'profile.json');
+const KATEX_DIR = path.join(ROOT, 'node_modules', 'katex', 'dist');
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.ADMIN_PORT || 4322);
 const MAX_JSON_BYTES = 36 * 1024 * 1024; // allows ~25 MB base64 uploads
@@ -48,6 +49,9 @@ const MIME_TYPES = {
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   '.doc': 'application/msword',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
 };
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -289,6 +293,28 @@ const server = http.createServer(async (req, res) => {
         res.end(data);
       } catch {
         sendJson(res, 404, { error: 'Media file not found.' });
+      }
+      return;
+    }
+
+    // Serve local KaTeX assets for offline math rendering in Admin Studio previews
+    if (method === 'GET' && pathname.startsWith('/vendor/katex/')) {
+      const rel = pathname.slice('/vendor/katex/'.length);
+      const target = path.resolve(KATEX_DIR, rel);
+      if (!isInside(KATEX_DIR, target)) {
+        sendJson(res, 403, { error: 'Forbidden path.' });
+        return;
+      }
+      try {
+        const data = await fs.readFile(target);
+        const ext = path.extname(target).toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+          'Cache-Control': 'public, max-age=86400',
+        });
+        res.end(data);
+      } catch {
+        sendJson(res, 404, { error: 'KaTeX asset not found.' });
       }
       return;
     }
