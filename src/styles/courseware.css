@@ -1,0 +1,348 @@
+/* MIT OpenCourseWare / cs.cmu.edu/~br inspired Courseware Portal */
+
+.ocw-banner {
+  background: linear-gradient(135deg, var(--bg-harbor-deep) 0%, var(--bg-harbor) 100%);
+  color: var(--text-on-harbor);
+  padding: 2.75rem 0 2.5rem;
+  border-bottom: 3px solid var(--accent);
+}
+
+.ocw-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-on-harbor-muted);
+  margin-bottom: 1rem;
+}
+
+.ocw-breadcrumb a {
+  color: #8fd3ea;
+  text-decoration: none;
+}
+
+.ocw-breadcrumb a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ocw-banner__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.ocw-code-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: rgba(143, 211, 234, 0.16);
+  border: 1px solid rgba(143, 211, 234, 0.38);
+  color: #cceef8;
+}
+
+.ocw-term-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-on-harbor-muted);
+}
+
+.ocw-banner h1 {
+  color: #ffffff;
+  font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.55rem;
+}
+
+.ocw-banner__summary {
+  color: var(--text-on-harbor-muted);
+  font-size: 1rem;
+  max-width: 68ch;
+  line-height: 1.55;
+}
+
+.ocw-banner__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.75rem;
+  margin-top: 1.35rem;
+  font-size: 0.85rem;
+  color: #d6e6f0;
+}
+
+.ocw-banner__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* 2-column course shell */
+.ocw-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2.5rem;
+  padding: 2.5rem 0 4rem;
+  align-items: start;
+}
+
+.ocw-sidebar {
+  position: sticky;
+  top: calc(var(--nav-height) + 1.5rem);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.ocw-sidebar__heading {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  padding: 0 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.ocw-sidebar__nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ocw-sidebar__nav a {
+  display: block;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: 0.88rem;
+  color: var(--text);
+  transition: background-color var(--ease), color var(--ease);
+}
+
+.ocw-sidebar__nav a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ocw-sidebar__office {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ocw-sidebar__office strong {
+  display: block;
+  color: var(--text-strong);
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+/* Main course sections */
+.ocw-main section {
+  padding-bottom: 2.5rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+}
+
+.ocw-main section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.ocw-main h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--text-strong);
+}
+
+.ocw-announcement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ocw-announcement {
+  background: var(--status-announcement-bg);
+  border: 1px solid var(--status-announcement-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 0.75rem 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+
+.ocw-announcement__date {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--status-announcement-fg);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Tables */
+.ocw-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ocw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+}
+
+.ocw-table th {
+  text-align: left;
+  padding: 0.68rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.ocw-table td {
+  padding: 0.78rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.45;
+}
+
+.ocw-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ocw-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.ocw-table__week {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ocw-table__topic {
+  font-weight: 500;
+  color: var(--text-strong);
+}
+
+.ocw-table__reading {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ocw-materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ocw-markdown {
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.ocw-markdown > * + * {
+  margin-top: 0.9rem;
+}
+
+.ocw-markdown h3 {
+  font-size: 1.04rem;
+  margin-top: 1.4rem;
+}
+
+.ocw-markdown ul,
+.ocw-markdown ol {
+  padding-left: 1.25rem;
+}
+
+.ocw-resources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.85rem;
+}
+
+.ocw-resource-card {
+  display: block;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  text-decoration: none;
+  transition: border-color var(--ease), background-color var(--ease);
+}
+
+.ocw-resource-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-subtle);
+}
+
+.ocw-resource-card__type {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.ocw-resource-card__title {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--text-strong);
+  margin-bottom: 0.2rem;
+}
+
+.ocw-resource-card__desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 860px) {
+  .ocw-shell {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .ocw-sidebar {
+    position: static;
+  }
+
+  .ocw-sidebar__nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .ocw-announcement {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}

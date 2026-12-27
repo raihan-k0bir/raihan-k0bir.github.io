@@ -1,0 +1,549 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PublicationItem from '@/components/PublicationItem.astro';
+import ProjectList from '@/components/ProjectList.astro';
+import Icon from '@/components/Icon.astro';
+import { siteConfig } from '@/data/site';
+
+const [milestones, publications, projects, courses, blogs] = await Promise.all([
+  getCollection('milestones'),
+  getCollection('publications'),
+  getCollection('projects'),
+  getCollection('courses'),
+  getCollection('blog', ({ data }) => !data.draft),
+]);
+
+const recentNews = milestones
+  .filter((m) => m.data.pinned)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
+
+const selectedPubs = publications
+  .filter((p) => p.data.selected)
+  .sort((a, b) => b.data.year - a.data.year);
+
+const featuredProjects = projects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const currentCourses = courses.filter((c) => c.data.status === 'current');
+
+const latestPosts = blogs
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
+
+function formatShortDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+---
+
+<BaseLayout>
+  <!-- al-folio inspired Hero + Distill Harbor palette + Newsreader italic touch -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="hero__eyebrow">
+          <span class="mono">~rkr</span> · Academic &amp; Developer Index
+        </p>
+        <h1 class="hero__title">
+          {siteConfig.name}
+          <span class="serif-italic hero__subtitle">research, teaching &amp; craft</span>
+        </h1>
+        <p class="hero__role">{siteConfig.role}</p>
+
+        <div class="hero__bio">
+          {siteConfig.bioParagraphs.map((para) => (
+            <p>{para}</p>
+          ))}
+        </div>
+
+        <div class="hero__interests">
+          {siteConfig.researchInterests.map((interest) => (
+            <span class="tag">{interest}</span>
+          ))}
+        </div>
+
+        <div class="hero__actions">
+          <a href="/~rkr" class="btn-primary">
+            <Icon name="book" size={15} />
+            Teaching Portal (~rkr)
+          </a>
+          <a href="/research" class="btn-outline">Publications</a>
+          <a href={siteConfig.github} class="btn-outline" target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={15} />
+            GitHub
+          </a>
+          <a href={`mailto:${siteConfig.email}`} class="btn-outline">
+            <Icon name="mail" size={15} />
+            Email
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero__profile">
+        <div class="portrait-card">
+          <img
+            src={siteConfig.avatar}
+            alt={`Portrait of ${siteConfig.name}`}
+            class="portrait-card__img"
+            width="210"
+            height="210"
+          />
+          <div class="portrait-card__caption">
+            <strong>{siteConfig.location}</strong>
+            <span>{siteConfig.affiliation}</span>
+            <div class="portrait-card__links">
+              <a href={siteConfig.scholar} target="_blank" rel="noopener noreferrer">Scholar</a>
+              <span>·</span>
+              <a href={siteConfig.orcid} target="_blank" rel="noopener noreferrer">ORCID</a>
+              <span>·</span>
+              <a href="/cv">CV</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- al-folio News / Milestones feed -->
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>News &amp; Milestones</h2>
+        <a href="/milestones" class="section-heading__more">
+          All updates <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+
+      <ul class="news-list">
+        {recentNews.map((item) => (
+          <li class="news-item">
+            <time class="news-item__date" datetime={item.data.date.toISOString()}>
+              {formatShortDate(item.data.date)}
+            </time>
+            <div class="news-item__content">
+              <span class={`badge badge--${item.data.category === 'Award' ? 'award' : 'milestone'}`}>
+                {item.data.category}
+              </span>
+              {item.data.link ? (
+                <a href={item.data.link} class="paco-link news-item__title">{item.data.title}</a>
+              ) : (
+                <strong class="news-item__title">{item.data.title}</strong>
+              )}
+              <span class="news-item__summary"> — {item.data.summary}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Selected Publications (al-folio structure) -->
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Selected Publications</h2>
+        <a href="/research" class="section-heading__more">
+          Full list &amp; upcoming <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+
+      <div class="pub-list">
+        {selectedPubs.map((entry) => (
+          <PublicationItem entry={entry} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaching /~rkr quick directory -->
+  <section class="section section--tinted">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Current Teaching <span class="mono handle-inline">/~rkr</span></h2>
+        <a href="/~rkr" class="section-heading__more">
+          Open courseware portal <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+
+      <div class="course-grid">
+        {currentCourses.map((course) => (
+          <a href={`/~rkr/${course.id}`} class="course-card">
+            <div class="course-card__top">
+              <span class="course-card__code">{course.data.code}</span>
+              <span class="course-card__term">{course.data.term}</span>
+            </div>
+            <h3 class="course-card__title">{course.data.title}</h3>
+            <p class="course-card__summary">{course.data.summary}</p>
+            <span class="course-card__meta">{course.data.schedule}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- paco.me-style Developer Showcase -->
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Building &amp; Projects</h2>
+        <a href="/projects" class="section-heading__more">
+          View all projects <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+
+      <ProjectList projects={featuredProjects} />
+    </div>
+  </section>
+
+  <!-- Distill-inspired Latest Writing -->
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Latest Writing</h2>
+        <a href="/blog" class="section-heading__more">
+          Read the blog <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+
+      <div class="writing-list">
+        {latestPosts.map((post) => (
+          <a href={`/blog/${post.id}`} class="writing-row">
+            <div class="writing-row__main">
+              <h3 class="writing-row__title">{post.data.title}</h3>
+              <p class="writing-row__desc">{post.data.description}</p>
+            </div>
+            <div class="writing-row__meta">
+              <time datetime={post.data.date.toISOString()}>{formatShortDate(post.data.date)}</time>
+              <span>{post.data.readingTime}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 3.75rem 0 3rem;
+    background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 2.75rem;
+    align-items: start;
+  }
+
+  .hero__eyebrow {
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hero__title {
+    font-size: clamp(2.1rem, 4vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .hero__subtitle {
+    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+    color: var(--accent);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+
+  .hero__role {
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--text-strong);
+    margin-top: 0.9rem;
+  }
+
+  .hero__bio {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: var(--text);
+    font-size: 0.98rem;
+    line-height: 1.68;
+    max-width: 60ch;
+  }
+
+  .hero__interests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.15rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.5rem;
+  }
+
+  .portrait-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .portrait-card__img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .portrait-card__caption {
+    padding: 0.85rem 0.95rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .portrait-card__caption strong {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+
+  .portrait-card__links {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+  }
+
+  .portrait-card__links a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .portrait-card__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* News list */
+  .news-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .news-item {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.72rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+
+  .news-item:last-child {
+    border-bottom: none;
+  }
+
+  .news-item__date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .news-item__content {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .news-item__content .badge {
+    margin-right: 0.45rem;
+    vertical-align: 1px;
+  }
+
+  .news-item__title {
+    font-weight: 500;
+    color: var(--text-strong);
+  }
+
+  .news-item__summary {
+    color: var(--text-muted);
+  }
+
+  /* Teaching strip */
+  .section--tinted {
+    background: var(--bg-subtle);
+  }
+
+  .handle-inline {
+    font-size: 0.92rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-left: 0.3rem;
+  }
+
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+
+  .course-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--bg-harbor);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: border-color var(--ease), transform var(--ease);
+  }
+
+  :global([data-theme='dark']) .course-card {
+    border-top-color: var(--accent);
+  }
+
+  .course-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .course-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .course-card__code {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .course-card__term {
+    color: var(--text-faint);
+  }
+
+  .course-card__title {
+    font-size: 1.02rem;
+    color: var(--text-strong);
+  }
+
+  .course-card__summary {
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .course-card__meta {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-faint);
+    margin-top: 0.25rem;
+  }
+
+  /* Writing list */
+  .writing-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .writing-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 1.5rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    align-items: baseline;
+    transition: background-color var(--ease);
+  }
+
+  .writing-row:last-child {
+    border-bottom: none;
+  }
+
+  .writing-row:hover .writing-row__title {
+    color: var(--accent);
+  }
+
+  .writing-row__title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    margin-bottom: 0.25rem;
+    transition: color var(--ease);
+  }
+
+  .writing-row__desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .writing-row__meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .hero__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__profile {
+      max-width: 240px;
+    }
+
+    .course-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .news-item {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .writing-row {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+
+    .writing-row__meta {
+      text-align: left;
+      flex-direction: row;
+      gap: 0.85rem;
+    }
+  }
+</style>

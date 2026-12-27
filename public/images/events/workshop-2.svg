@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Workshop whiteboard notes">
+  <rect width="800" height="500" fill="#f5f8fa" />
+  <rect x="48" y="48" width="704" height="404" rx="8" fill="#ffffff" stroke="#bfd0dc" stroke-width="1.5" />
+  <text x="86" y="128" font-family="Georgia, serif" font-style="italic" font-size="30" fill="#153243">Theorem (Loop Invariant)</text>
+  <line x1="86" y1="150" x2="710" y2="150" stroke="#dce6ed" stroke-width="1.5" />
+  <text x="86" y="210" font-family="monospace" font-size="18" fill="#0e6b8a">1. Initialization:  P(0) holds prior to iteration 1</text>
+  <text x="86" y="256" font-family="monospace" font-size="18" fill="#22313c">2. Maintenance:     P(k) ⇒ P(k + 1) for all k ≥ 0</text>
+  <text x="86" y="302" font-family="monospace" font-size="18" fill="#39588f">3. Termination:     k = n implies correctness</text>
+  <text x="86" y="395" font-family="monospace" font-size="13" fill="#768b99" letter-spacing="1.8">WHITEBOARD RECAP · UNDERGRADUATE PROBLEM SOLVING LAB</text>
+</svg>

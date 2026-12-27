@@ -1,0 +1,281 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { siteConfig } from '@/data/site';
+import '@/styles/courseware.css';
+
+const courses = await getCollection('courses');
+const currentCourses = courses.filter((c) => c.data.status === 'current');
+const upcomingCourses = courses.filter((c) => c.data.status === 'upcoming');
+const pastCourses = courses.filter((c) => c.data.status === 'past');
+---
+
+<BaseLayout
+  title="~rkr Teaching Portal"
+  description="Faculty courseware directory of Raihan Kabir — lecture notes, syllabi, slides, and problem sets."
+>
+  <header class="ocw-banner">
+    <div class="container">
+      <div class="ocw-breadcrumb">
+        <a href="/">raihan-k0bir.me</a>
+        <span>/</span>
+        <span>~rkr</span>
+      </div>
+      <div class="ocw-banner__meta">
+        <span class="ocw-code-pill">/~rkr</span>
+        <span class="ocw-term-pill">Open Courseware &amp; Faculty Teaching Directory</span>
+      </div>
+      <h1>{siteConfig.name} — Teaching Portal</h1>
+      <p class="ocw-banner__summary">
+        Permanent, distraction-free course pages modeled after university faculty directories and MIT
+        OpenCourseWare. Bookmark your course link for lecture schedules, slides, notes, and problem sets.
+      </p>
+      <div class="ocw-banner__facts">
+        <span class="ocw-banner__fact">
+          <Icon name="clock" size={14} />
+          Office Hours: {siteConfig.officeHours.schedule}
+        </span>
+        <span class="ocw-banner__fact">
+          <Icon name="map-pin" size={14} />
+          {siteConfig.officeHours.location}
+        </span>
+        <span class="ocw-banner__fact">
+          <Icon name="mail" size={14} />
+          {siteConfig.email}
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Current Semester</h2>
+        <span class="badge badge--published">Active Courses</span>
+      </div>
+
+      {currentCourses.length > 0 ? (
+        <div class="ocw-index-grid">
+          {currentCourses.map((course) => (
+            <a href={`/~rkr/${course.id}`} class="ocw-index-card">
+              <div class="ocw-index-card__top">
+                <span class="ocw-index-card__code">{course.data.code}</span>
+                <span class="ocw-index-card__term">{course.data.term}</span>
+              </div>
+              <h3>{course.data.title}</h3>
+              <p>{course.data.summary}</p>
+              <div class="ocw-index-card__foot">
+                <span>{course.data.schedule}</span>
+                <span class="ocw-index-card__cta">
+                  Open courseware <Icon name="arrow-right" size={13} />
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p class="empty-state">No active courses listed for this semester.</p>
+      )}
+    </div>
+  </section>
+
+  {upcomingCourses.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Upcoming Courses</h2>
+        </div>
+        <div class="ocw-index-grid">
+          {upcomingCourses.map((course) => (
+            <a href={`/~rkr/${course.id}`} class="ocw-index-card">
+              <div class="ocw-index-card__top">
+                <span class="ocw-index-card__code">{course.data.code}</span>
+                <span class="ocw-index-card__term">{course.data.term}</span>
+              </div>
+              <h3>{course.data.title}</h3>
+              <p>{course.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Past Courses &amp; Archive</h2>
+      </div>
+
+      {pastCourses.length > 0 ? (
+        <div class="ocw-table-wrap">
+          <table class="ocw-table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Title</th>
+                <th>Term</th>
+                <th>Level</th>
+                <th>Materials</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pastCourses.map((course) => (
+                <tr>
+                  <td class="ocw-table__week">
+                    <strong>{course.data.code}</strong>
+                  </td>
+                  <td>
+                    <a href={`/~rkr/${course.id}`} class="paco-link ocw-table__topic">
+                      {course.data.title}
+                    </a>
+                  </td>
+                  <td class="ocw-table__week">{course.data.term}</td>
+                  <td class="ocw-table__reading">{course.data.level}</td>
+                  <td>
+                    <a href={`/~rkr/${course.id}`} class="btn-chip">View archive</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="empty-state">Archived courses will appear here after each term.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col-info">
+      <div class="info-box">
+        <h3>Office Hours &amp; Advising</h3>
+        <p><strong>Schedule:</strong> {siteConfig.officeHours.schedule}</p>
+        <p><strong>Location:</strong> {siteConfig.officeHours.location}</p>
+        <p>{siteConfig.officeHours.note}</p>
+      </div>
+      <div class="info-box">
+        <h3>Teaching Philosophy</h3>
+        <p>{siteConfig.teachingPhilosophy}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ocw-index-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .ocw-index-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.35rem 1.45rem;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--bg-harbor);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    text-decoration: none;
+    transition: border-color var(--ease), transform var(--ease), background-color var(--ease);
+  }
+
+  :global([data-theme='dark']) .ocw-index-card {
+    border-top-color: var(--accent);
+  }
+
+  .ocw-index-card:hover {
+    border-color: var(--accent);
+    background: var(--bg-subtle);
+    transform: translateY(-2px);
+  }
+
+  .ocw-index-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .ocw-index-card__code {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ocw-index-card__term {
+    color: var(--text-faint);
+  }
+
+  .ocw-index-card h3 {
+    font-size: 1.12rem;
+    color: var(--text-strong);
+  }
+
+  .ocw-index-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .ocw-index-card__foot {
+    margin-top: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-faint);
+  }
+
+  .ocw-index-card__cta {
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 500;
+  }
+
+  .two-col-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .info-box {
+    padding: 1.25rem 1.35rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.91rem;
+    color: var(--text-muted);
+    line-height: 1.58;
+  }
+
+  .info-box h3 {
+    font-size: 1rem;
+    color: var(--text-strong);
+    margin-bottom: 0.2rem;
+  }
+
+  .info-box strong {
+    color: var(--text-strong);
+  }
+
+  @media (max-width: 760px) {
+    .ocw-index-grid,
+    .two-col-info {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

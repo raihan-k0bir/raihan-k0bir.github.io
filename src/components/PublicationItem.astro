@@ -1,0 +1,237 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { siteConfig } from '@/data/site';
+
+interface Props {
+  entry: CollectionEntry<'publications'>;
+}
+
+const { entry } = Astro.props;
+const p = entry.data;
+
+const statusLabels: Record<typeof p.status, string> = {
+  published: 'Published',
+  'under-review': 'Under Review',
+  preprint: 'Preprint',
+  'in-progress': 'In Progress',
+};
+
+const abstractId = `abs-${entry.id}`;
+const bibtexId = `bib-${entry.id}`;
+---
+
+<article class="pub-item" data-pub-status={p.status}>
+  <div class="pub-item__aside">
+    <span class="pub-venue">{p.venueShort ?? String(p.year)}</span>
+    <span class={`badge badge--${p.status}`}>{statusLabels[p.status]}</span>
+  </div>
+
+  <div class="pub-item__body">
+    <h3 class="pub-title">{p.title}</h3>
+    <p class="pub-authors">
+      {p.authors.map((author, idx) => (
+        <>
+          {author.toLowerCase().includes(siteConfig.name.toLowerCase()) ? (
+            <strong class="pub-author-self">{author}</strong>
+          ) : (
+            <span>{author}</span>
+          )}
+          {idx < p.authors.length - 1 ? ', ' : ''}
+        </>
+      ))}
+    </p>
+    <p class="pub-venue-full">
+      <em>{p.venue}</em> · {p.year}
+    </p>
+
+    <div class="pub-actions">
+      <button
+        type="button"
+        class="btn-chip"
+        data-toggle-panel={abstractId}
+        aria-expanded="false"
+        aria-controls={abstractId}
+      >
+        Abstract
+      </button>
+      <button
+        type="button"
+        class="btn-chip"
+        data-toggle-panel={bibtexId}
+        aria-expanded="false"
+        aria-controls={bibtexId}
+      >
+        BibTeX
+      </button>
+      {p.pdf && p.pdf !== '#' && (
+        <a href={p.pdf} class="btn-chip" target="_blank" rel="noopener noreferrer">PDF</a>
+      )}
+      {p.arxiv && p.arxiv !== '#' && (
+        <a href={p.arxiv} class="btn-chip" target="_blank" rel="noopener noreferrer">arXiv</a>
+      )}
+      {p.code && (
+        <a href={p.code} class="btn-chip" target="_blank" rel="noopener noreferrer">Code</a>
+      )}
+      {p.slides && p.slides !== '#' && (
+        <a href={p.slides} class="btn-chip" target="_blank" rel="noopener noreferrer">Slides</a>
+      )}
+      {p.doi && (
+        <a href={p.doi} class="btn-chip" target="_blank" rel="noopener noreferrer">DOI</a>
+      )}
+    </div>
+
+    <div class="pub-panel" id={abstractId} hidden>
+      <p>{p.abstract}</p>
+    </div>
+
+    <div class="pub-panel pub-panel--code" id={bibtexId} hidden>
+      <pre><code>{p.bibtex}</code></pre>
+      <button type="button" class="btn-chip pub-copy" data-copy-text={p.bibtex}>
+        Copy BibTeX
+      </button>
+    </div>
+  </div>
+</article>
+
+<style>
+  .pub-item {
+    display: grid;
+    grid-template-columns: 126px minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pub-item:last-child {
+    border-bottom: none;
+  }
+
+  .pub-item__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding-top: 0.15rem;
+  }
+
+  .pub-venue {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--bg-harbor);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.16rem 0.5rem;
+  }
+
+  :global([data-theme='dark']) .pub-venue {
+    color: var(--text-strong);
+  }
+
+  .pub-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--text-strong);
+    margin-bottom: 0.3rem;
+  }
+
+  .pub-authors {
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .pub-author-self {
+    color: var(--text-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 2px;
+    font-weight: 600;
+  }
+
+  .pub-venue-full {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+  }
+
+  .pub-panel {
+    margin-top: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .pub-panel--code {
+    position: relative;
+  }
+
+  .pub-panel pre {
+    margin: 0 0 0.65rem;
+    font-size: 0.79rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  @media (max-width: 640px) {
+    .pub-item {
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+
+    .pub-item__aside {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+</style>
+
+<script>
+  // Guard so listeners bind only once even when multiple PublicationItem components appear
+  if (!(window as unknown as Record<string, boolean>).__pubBound) {
+    (window as unknown as Record<string, boolean>).__pubBound = true;
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const toggle = target?.closest<HTMLButtonElement>('[data-toggle-panel]');
+      if (toggle) {
+        const panelId = toggle.dataset.togglePanel;
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (panel) {
+          const isOpen = !panel.hidden;
+          panel.hidden = isOpen;
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+        }
+        return;
+      }
+
+      const copyBtn = target?.closest<HTMLButtonElement>('[data-copy-text]');
+      if (copyBtn) {
+        const text = copyBtn.dataset.copyText ?? '';
+        navigator.clipboard?.writeText(text).then(() => {
+          const original = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = original;
+          }, 1400);
+        });
+      }
+    });
+  }
+</script>

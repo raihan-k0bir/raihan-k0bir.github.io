@@ -1,0 +1,251 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { siteConfig } from '@/data/site';
+import '@/styles/courseware.css';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses');
+  return courses.map((course) => ({
+    params: { slug: course.id },
+    props: { course },
+  }));
+}
+
+const { course } = Astro.props;
+const c = course.data;
+const { Content } = await render(course);
+---
+
+<BaseLayout title={`${c.code}: ${c.title} (~rkr)`} description={c.summary}>
+  <header class="ocw-banner">
+    <div class="container-wide">
+      <div class="ocw-breadcrumb">
+        <a href="/">raihan-k0bir.me</a>
+        <span>/</span>
+        <a href="/~rkr">~rkr</a>
+        <span>/</span>
+        <span>{c.code}</span>
+      </div>
+      <div class="ocw-banner__meta">
+        <span class="ocw-code-pill">{c.code}</span>
+        <span class="ocw-term-pill">{c.term} · {c.level}</span>
+      </div>
+      <h1>{c.title}</h1>
+      <p class="ocw-banner__summary">{c.summary}</p>
+      <div class="ocw-banner__facts">
+        <span class="ocw-banner__fact">
+          <Icon name="clock" size={14} />
+          {c.schedule}
+        </span>
+        {c.room && (
+          <span class="ocw-banner__fact">
+            <Icon name="map-pin" size={14} />
+            {c.room}
+          </span>
+        )}
+        {c.prerequisites && (
+          <span class="ocw-banner__fact">
+            <Icon name="book" size={14} />
+            Prereq: {c.prerequisites}
+          </span>
+        )}
+      </div>
+    </div>
+  </header>
+
+  <div class="container-wide ocw-shell">
+    <aside class="ocw-sidebar" aria-label="Course navigation">
+      <div class="ocw-sidebar__heading">{c.code} Menu</div>
+      <ul class="ocw-sidebar__nav">
+        {c.announcements.length > 0 && (
+          <li><a href="#announcements">Announcements</a></li>
+        )}
+        <li><a href="#overview">Overview &amp; Syllabus</a></li>
+        {c.grading.length > 0 && (
+          <li><a href="#grading">Grading Policy</a></li>
+        )}
+        {c.lectures.length > 0 && (
+          <li><a href="#lectures">Lecture Schedule</a></li>
+        )}
+        {c.assignments.length > 0 && (
+          <li><a href="#assignments">Problem Sets &amp; Labs</a></li>
+        )}
+        {c.resources.length > 0 && (
+          <li><a href="#resources">Textbooks &amp; Resources</a></li>
+        )}
+        <li><a href="/~rkr">← All ~rkr Courses</a></li>
+      </ul>
+
+      <div class="ocw-sidebar__office">
+        <strong>Instructor</strong>
+        {siteConfig.name}
+        <br />
+        <a href={`mailto:${siteConfig.email}`} class="accent-link">{siteConfig.email}</a>
+        <br />
+        <strong style="margin-top: 0.75rem;">Office Hours</strong>
+        {c.officeHours}
+        {c.ta && (
+          <>
+            <strong style="margin-top: 0.75rem;">TA / Grader</strong>
+            {c.ta}
+          </>
+        )}
+      </div>
+    </aside>
+
+    <div class="ocw-main">
+      {c.announcements.length > 0 && (
+        <section id="announcements">
+          <h2>Announcements</h2>
+          <div class="ocw-announcement-list">
+            {c.announcements.map((item) => (
+              <div class="ocw-announcement">
+                <span class="ocw-announcement__date">{item.date}</span>
+                <span>{item.text}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section id="overview">
+        <h2>Overview &amp; Syllabus</h2>
+        <div class="ocw-markdown">
+          <Content />
+        </div>
+      </section>
+
+      {c.grading.length > 0 && (
+        <section id="grading">
+          <h2>Grading Policy</h2>
+          <div class="ocw-table-wrap">
+            <table class="ocw-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Weight</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {c.grading.map((row) => (
+                  <tr>
+                    <td class="ocw-table__topic">{row.component}</td>
+                    <td class="ocw-table__week"><strong>{row.weight}</strong></td>
+                    <td class="ocw-table__reading">{row.notes ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {c.lectures.length > 0 && (
+        <section id="lectures">
+          <h2>Lecture Schedule</h2>
+          <div class="ocw-table-wrap">
+            <table class="ocw-table">
+              <thead>
+                <tr>
+                  <th>Week</th>
+                  <th>Topic</th>
+                  <th>Reading</th>
+                  <th>Materials</th>
+                </tr>
+              </thead>
+              <tbody>
+                {c.lectures.map((lec) => (
+                  <tr>
+                    <td class="ocw-table__week">
+                      <strong>{lec.week}</strong>
+                      {lec.date && <div>{lec.date}</div>}
+                    </td>
+                    <td class="ocw-table__topic">{lec.topic}</td>
+                    <td class="ocw-table__reading">{lec.reading ?? '—'}</td>
+                    <td>
+                      <div class="ocw-materials">
+                        {lec.slides && (
+                          <a href={lec.slides} class="btn-chip">Slides</a>
+                        )}
+                        {lec.notes && (
+                          <a href={lec.notes} class="btn-chip">Notes</a>
+                        )}
+                        {lec.code && (
+                          <a href={lec.code} class="btn-chip" target="_blank" rel="noopener noreferrer">
+                            Code
+                          </a>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {c.assignments.length > 0 && (
+        <section id="assignments">
+          <h2>Problem Sets &amp; Labs</h2>
+          <div class="ocw-table-wrap">
+            <table class="ocw-table">
+              <thead>
+                <tr>
+                  <th>Assignment</th>
+                  <th>Released</th>
+                  <th>Due</th>
+                  <th>Links</th>
+                </tr>
+              </thead>
+              <tbody>
+                {c.assignments.map((asgn) => (
+                  <tr>
+                    <td class="ocw-table__topic">{asgn.title}</td>
+                    <td class="ocw-table__week">{asgn.released ?? '—'}</td>
+                    <td class="ocw-table__week">{asgn.due}</td>
+                    <td>
+                      <div class="ocw-materials">
+                        {asgn.link && (
+                          <a href={asgn.link} class="btn-chip">Handout</a>
+                        )}
+                        {asgn.solutions && (
+                          <a href={asgn.solutions} class="btn-chip">Solutions</a>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {c.resources.length > 0 && (
+        <section id="resources">
+          <h2>Textbooks &amp; Resources</h2>
+          <div class="ocw-resources-grid">
+            {c.resources.map((res) => (
+              <a
+                href={res.url}
+                class="ocw-resource-card"
+                target={res.url.startsWith('http') ? '_blank' : undefined}
+                rel={res.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                <div class="ocw-resource-card__type">{res.type}</div>
+                <div class="ocw-resource-card__title">{res.title}</div>
+                {res.description && (
+                  <div class="ocw-resource-card__desc">{res.description}</div>
+                )}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,143 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Sidenote from '@/components/Sidenote.astro';
+import Icon from '@/components/Icon.astro';
+import '@/styles/distill.css';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const publishedDate = post.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const defaultCitation =
+  post.data.citation ??
+  `@article{kabir${post.data.date.getFullYear()}${post.id.replace(/[^a-z0-9]/gi, '')},
+  author  = {${post.data.author}},
+  title   = {${post.data.title}},
+  journal = {raihan-k0bir.me/blog},
+  year    = {${post.data.date.getFullYear()}},
+  url     = {https://raihan-k0bir.me/blog/${post.id}/}
+}`;
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article>
+    <header class="distill-hero">
+      <div class="distill-hero__inner">
+        <a href="/blog" class="distill-back">
+          <Icon name="arrow-left" size={14} />
+          All articles
+        </a>
+        <h1 class="distill-title">{post.data.title}</h1>
+        <p class="distill-description">{post.data.description}</p>
+        {post.data.tags.length > 0 && (
+          <div class="distill-tags">
+            {post.data.tags.map((tag) => (
+              <span class="tag">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </header>
+
+    <div class="distill-byline">
+      <div class="distill-byline__grid">
+        <div>
+          <div class="distill-byline__label">Author</div>
+          <div class="distill-byline__value">{post.data.author}</div>
+        </div>
+        <div>
+          <div class="distill-byline__label">Affiliation</div>
+          <div class="distill-byline__value">{post.data.affiliation}</div>
+        </div>
+        <div>
+          <div class="distill-byline__label">Published</div>
+          <div class="distill-byline__value">
+            <time datetime={post.data.date.toISOString()}>{publishedDate}</time>
+          </div>
+        </div>
+        <div>
+          <div class="distill-byline__label">Reading Time</div>
+          <div class="distill-byline__value">{post.data.readingTime}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="distill-shell">
+      <aside class="distill-toc" aria-label="Table of contents">
+        {tocHeadings.length > 0 && (
+          <>
+            <div class="distill-toc__title">Contents</div>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li data-depth={h.depth}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </aside>
+
+      <div class="distill-prose">
+        <Content components={{ Sidenote }} />
+      </div>
+    </div>
+
+    <section class="distill-appendix">
+      <div class="distill-appendix__inner">
+        <h2>Citation &amp; BibTeX</h2>
+        <div class="citation-box" id="citation-bibtex">{defaultCitation}</div>
+        <div class="citation-box__actions">
+          <button type="button" class="btn-chip" id="copy-citation-btn">Copy BibTeX</button>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  // Add copy buttons to fenced code blocks
+  document.querySelectorAll<HTMLPreElement>('.distill-prose pre.astro-code').forEach((pre) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-block-wrap';
+    pre.parentNode?.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy-btn';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(pre.textContent ?? '').then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = 'Copy'), 1400);
+      });
+    });
+    wrap.appendChild(btn);
+  });
+
+  // Citation copy button
+  const citeBtn = document.getElementById('copy-citation-btn');
+  const citeEl = document.getElementById('citation-bibtex');
+  citeBtn?.addEventListener('click', () => {
+    navigator.clipboard?.writeText(citeEl?.textContent ?? '').then(() => {
+      citeBtn.textContent = 'Copied!';
+      setTimeout(() => (citeBtn.textContent = 'Copy BibTeX'), 1400);
+    });
+  });
+</script>

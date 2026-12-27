@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { siteConfig } from '@/data/site';
+
+const [publications, courses, milestones] = await Promise.all([
+  getCollection('publications'),
+  getCollection('courses'),
+  getCollection('milestones'),
+]);
+
+const sortedPubs = publications.sort((a, b) => b.data.year - a.data.year);
+const awards = milestones
+  .filter((m) => m.data.category === 'Award' || m.data.category === 'Achievement')
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Curriculum Vitae" description={`Academic CV of ${siteConfig.name}.`}>
+  <header class="page-header">
+    <div class="container cv-head">
+      <div>
+        <span class="page-header__eyebrow">Curriculum Vitae</span>
+        <h1>{siteConfig.name}</h1>
+        <p class="page-header__lead">
+          {siteConfig.role} · {siteConfig.location} ·{' '}
+          <a href={`mailto:${siteConfig.email}`} class="accent-link">{siteConfig.email}</a>
+        </p>
+      </div>
+      <button type="button" class="btn-primary no-print" onclick="window.print()">
+        <Icon name="printer" size={15} />
+        Print / Save PDF
+      </button>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container cv-body">
+      <div class="cv-block">
+        <h2>Education</h2>
+        {siteConfig.education.map((edu) => (
+          <div class="cv-row">
+            <span class="cv-row__period">{edu.period}</span>
+            <div>
+              <strong>{edu.degree}</strong>
+              <div class="cv-row__org">{edu.institution}</div>
+              <p>{edu.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="cv-block">
+        <h2>Academic Appointments</h2>
+        {siteConfig.appointments.map((app) => (
+          <div class="cv-row">
+            <span class="cv-row__period">{app.period}</span>
+            <div>
+              <strong>{app.role}</strong>
+              <div class="cv-row__org">{app.institution}</div>
+              <p>{app.detail}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="cv-block">
+        <h2>Publications &amp; Manuscripts</h2>
+        <ol class="cv-pubs">
+          {sortedPubs.map((pub) => (
+            <li>
+              <strong>{pub.data.title}</strong>. {pub.data.authors.join(', ')}.{' '}
+              <em>{pub.data.venue}</em> ({pub.data.year}).
+              <span class={`badge badge--${pub.data.status}`}>{pub.data.status}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="cv-block">
+        <h2>Teaching Experience (~rkr)</h2>
+        {courses.map((course) => (
+          <div class="cv-row">
+            <span class="cv-row__period">{course.data.term}</span>
+            <div>
+              <strong>
+                <a href={`/~rkr/${course.id}`} class="paco-link">
+                  {course.data.code}: {course.data.title}
+                </a>
+              </strong>
+              <div class="cv-row__org">{course.data.level} · {course.data.status}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="cv-block">
+        <h2>Honors &amp; Achievements</h2>
+        {awards.map((item) => (
+          <div class="cv-row">
+            <span class="cv-row__period">{item.data.date.getFullYear()}</span>
+            <div>
+              <strong>{item.data.title}</strong>
+              {item.data.organization && <div class="cv-row__org">{item.data.organization}</div>}
+              <p>{item.data.summary}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="cv-block">
+        <h2>Technical Skills</h2>
+        <div class="cv-skills">
+          {siteConfig.skills.map((s) => (
+            <div class="cv-row">
+              <span class="cv-row__period">{s.group}</span>
+              <div>{s.items}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cv-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .cv-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .cv-block h2 {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-strong);
+    margin-bottom: 1rem;
+  }
+
+  .cv-row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.55rem 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .cv-row__period {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-faint);
+  }
+
+  .cv-row__org {
+    color: var(--text-muted);
+    font-size: 0.87rem;
+  }
+
+  .cv-row p {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin-top: 0.2rem;
+  }
+
+  .cv-pubs {
+    padding-left: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .cv-pubs .badge {
+    margin-left: 0.45rem;
+    vertical-align: 1px;
+  }
+
+  @media (max-width: 640px) {
+    .cv-row {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

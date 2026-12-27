@@ -1,0 +1,200 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+
+const milestones = (await getCollection('milestones')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const categories = Array.from(new Set(milestones.map((m) => m.data.category))).sort();
+
+function formatDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+---
+
+<BaseLayout
+  title="Milestones & Awards"
+  description="Chronological log of academic milestones, awards, achievements, appointments, and talks."
+>
+  <header class="page-header">
+    <div class="container">
+      <span class="page-header__eyebrow">Timeline</span>
+      <h1>Milestones, achievements <span class="serif-italic">&amp; awards</span></h1>
+      <p class="page-header__lead">
+        A chronological record of academic appointments, publication acceptances, honors, invited talks,
+        and personal building milestones.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" role="tablist" aria-label="Filter milestones">
+        <button type="button" class="filter-pill is-active" data-ms-filter="all">
+          All <span class="filter-pill__count">{milestones.length}</span>
+        </button>
+        {categories.map((cat) => (
+          <button type="button" class="filter-pill" data-ms-filter={cat}>
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <ol class="timeline">
+        {milestones.map((item) => (
+          <li class="timeline-item" data-ms-category={item.data.category}>
+            <div class="timeline-item__date">
+              <time datetime={item.data.date.toISOString()}>{formatDate(item.data.date)}</time>
+            </div>
+            <div class="timeline-item__marker" aria-hidden="true"></div>
+            <div class="timeline-item__body">
+              <div class="timeline-item__top">
+                <span class={`badge badge--${item.data.category === 'Award' ? 'award' : 'milestone'}`}>
+                  {item.data.category}
+                </span>
+                {item.data.organization && (
+                  <span class="timeline-item__org">{item.data.organization}</span>
+                )}
+              </div>
+              <h2 class="timeline-item__title">
+                {item.data.link ? (
+                  <a href={item.data.link} class="paco-link">
+                    {item.data.title}
+                    {item.data.link.startsWith('http') && <Icon name="arrow-up-right" size={14} />}
+                  </a>
+                ) : (
+                  item.data.title
+                )}
+              </h2>
+              <p class="timeline-item__summary">{item.data.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 120px 16px minmax(0, 1fr);
+    gap: 0 1.15rem;
+    position: relative;
+    padding-bottom: 2rem;
+  }
+
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline-item__date {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    text-align: right;
+    padding-top: 0.15rem;
+    white-space: nowrap;
+  }
+
+  .timeline-item__marker {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .timeline-item__marker::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    margin-top: 0.35rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .timeline-item__marker::after {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    bottom: -0.35rem;
+    width: 1px;
+    background: var(--border-strong);
+  }
+
+  .timeline-item:last-child .timeline-item__marker::after {
+    display: none;
+  }
+
+  .timeline-item__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .timeline-item__org {
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+  }
+
+  .timeline-item__title {
+    font-size: 1.08rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .timeline-item__summary {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    line-height: 1.58;
+    max-width: 64ch;
+  }
+
+  @media (max-width: 640px) {
+    .timeline-item {
+      grid-template-columns: 14px minmax(0, 1fr);
+      gap: 0.25rem 0.9rem;
+    }
+
+    .timeline-item__date {
+      grid-column: 2;
+      text-align: left;
+    }
+
+    .timeline-item__marker {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .timeline-item__body {
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ms-filter]'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-ms-category]'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.msFilter ?? 'all';
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      items.forEach((el) => {
+        el.hidden = filter !== 'all' && el.dataset.msCategory !== filter;
+      });
+    });
+  });
+</script>

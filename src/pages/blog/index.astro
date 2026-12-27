@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+
+function formatDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+---
+
+<BaseLayout
+  title="Blog"
+  description="Distill-inspired technical essays and research notes with LaTeX mathematics, margin notes, and code."
+>
+  <header class="page-header">
+    <div class="container">
+      <span class="page-header__eyebrow">Technical Essays &amp; Notes</span>
+      <h1>Blog <span class="serif-italic">&amp; explanations</span></h1>
+      <p class="page-header__lead">
+        Long-form writing on algorithms, mathematics, machine learning, and teaching—formatted with
+        Distill-inspired typography, right-margin sidenotes, KaTeX equations, and runnable code snippets.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      {allTags.length > 0 && (
+        <div class="filter-bar" role="tablist" aria-label="Filter posts by tag">
+          <button type="button" class="filter-pill is-active" data-tag-filter="all">
+            All <span class="filter-pill__count">{posts.length}</span>
+          </button>
+          {allTags.map((tag) => (
+            <button type="button" class="filter-pill" data-tag-filter={tag}>
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div class="blog-index">
+        {posts.map((post) => (
+          <article class="blog-card" data-post-tags={post.data.tags.join(',')}>
+            <div class="blog-card__meta">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span>·</span>
+              <span>{post.data.readingTime}</span>
+              {post.data.featured && <span class="badge badge--award">Featured</span>}
+            </div>
+            <h2 class="blog-card__title">
+              <a href={`/blog/${post.id}`}>{post.data.title}</a>
+            </h2>
+            <p class="blog-card__desc">{post.data.description}</p>
+            <div class="blog-card__tags">
+              {post.data.tags.map((tag) => (
+                <span class="tag">#{tag}</span>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-index {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .blog-card {
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .blog-card:last-child {
+    border-bottom: none;
+  }
+
+  .blog-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-faint);
+    margin-bottom: 0.5rem;
+  }
+
+  .blog-card__title {
+    font-size: 1.35rem;
+    line-height: 1.3;
+    margin-bottom: 0.45rem;
+  }
+
+  .blog-card__title a {
+    text-decoration: none;
+    color: var(--text-strong);
+    transition: color var(--ease);
+  }
+
+  .blog-card__title a:hover {
+    color: var(--accent);
+  }
+
+  .blog-card__desc {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    line-height: 1.62;
+    max-width: 66ch;
+    margin-bottom: 0.85rem;
+  }
+
+  .blog-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-tags]'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tagFilter ?? 'all';
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      cards.forEach((card) => {
+        const list = (card.dataset.postTags ?? '').split(',').filter(Boolean);
+        card.hidden = tag !== 'all' && !list.includes(tag);
+      });
+    });
+  });
+</script>

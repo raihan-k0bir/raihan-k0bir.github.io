@@ -1,0 +1,200 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EventLightbox from '@/components/EventLightbox.astro';
+import Icon from '@/components/Icon.astro';
+
+const events = (await getCollection('events')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const categories = Array.from(new Set(events.map((e) => e.data.category))).sort();
+
+function formatDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+---
+
+<BaseLayout
+  title="Events & Gallery"
+  description="Talks, conferences, workshops, seminars, and event photographs with descriptions."
+>
+  <header class="page-header">
+    <div class="container">
+      <span class="page-header__eyebrow">Events Archive</span>
+      <h1>Events <span class="serif-italic">&amp; photo gallery</span></h1>
+      <p class="page-header__lead">
+        Snapshots and descriptions from conferences, workshops, university seminars, and teaching events.
+        Click any photograph to open the full viewer with captions.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      {categories.length > 1 && (
+        <div class="filter-bar" role="tablist" aria-label="Filter events">
+          <button type="button" class="filter-pill is-active" data-event-filter="all">
+            All <span class="filter-pill__count">{events.length}</span>
+          </button>
+          {categories.map((cat) => (
+            <button type="button" class="filter-pill" data-event-filter={cat}>
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div class="events-list">
+        {events.map((ev) => {
+          const photos =
+            ev.data.photos.length > 0
+              ? ev.data.photos
+              : [{ src: ev.data.coverImage, caption: ev.data.title }];
+          return (
+            <article class="event-card" data-event-category={ev.data.category}>
+              <div class="event-card__header">
+                <div class="event-card__meta">
+                  <span class="badge badge--milestone">{ev.data.category}</span>
+                  <span class="event-meta-item">
+                    <Icon name="calendar" size={13} />
+                    <time datetime={ev.data.date.toISOString()}>{formatDate(ev.data.date)}</time>
+                  </span>
+                  <span class="event-meta-item">
+                    <Icon name="map-pin" size={13} />
+                    {ev.data.location}
+                  </span>
+                </div>
+                <h2 class="event-card__title">{ev.data.title}</h2>
+                <p class="event-card__desc">{ev.data.description}</p>
+              </div>
+
+              <div class="event-gallery">
+                {photos.map((photo, idx) => (
+                  <button
+                    type="button"
+                    class="gallery-tile"
+                    data-lightbox-group={ev.id}
+                    data-lightbox-index={idx}
+                    data-photo-src={photo.src}
+                    data-photo-caption={photo.caption || ev.data.title}
+                    aria-label={`Open photo ${idx + 1} for ${ev.data.title}`}
+                  >
+                    <img src={photo.src} alt={photo.caption || ev.data.title} loading="lazy" />
+                    {photo.caption && <span class="gallery-tile__caption">{photo.caption}</span>}
+                  </button>
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <EventLightbox />
+</BaseLayout>
+
+<style>
+  .events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .event-card {
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .event-card:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .event-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    margin-bottom: 0.55rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .event-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+
+  .event-card__title {
+    font-size: 1.32rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .event-card__desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.62;
+    max-width: 68ch;
+  }
+
+  .event-gallery {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .gallery-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    overflow: hidden;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--ease), transform var(--ease);
+  }
+
+  .gallery-tile:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .gallery-tile img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gallery-tile__caption {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-event-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-event-category]'));
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.eventFilter ?? 'all';
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      cards.forEach((card) => {
+        card.hidden = filter !== 'all' && card.dataset.eventCategory !== filter;
+      });
+    });
+  });
+</script>

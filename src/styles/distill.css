@@ -1,0 +1,394 @@
+/* Distill.pub-inspired editorial article layout */
+
+.distill-hero {
+  background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 3.5rem 0 2.25rem;
+}
+
+.distill-hero__inner {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.distill-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  margin-bottom: 1.5rem;
+  transition: color var(--ease);
+}
+
+.distill-back:hover {
+  color: var(--accent);
+}
+
+.distill-title {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+  margin-bottom: 0.9rem;
+}
+
+.distill-description {
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  font-weight: 400;
+  max-width: 62ch;
+}
+
+.distill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+
+/* Byline Grid (signature Distill metadata strip) */
+.distill-byline {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.distill-byline__grid {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 1.1rem 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.distill-byline__label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 0.25rem;
+}
+
+.distill-byline__value {
+  font-size: 0.88rem;
+  color: var(--text-strong);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* 3-Column Distill Reading Grid */
+.distill-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 680px) 220px;
+  gap: 0 2.5rem;
+  align-items: start;
+  justify-content: center;
+}
+
+.distill-toc {
+  position: sticky;
+  top: calc(var(--nav-height) + 2rem);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  border-right: 1px solid var(--border);
+  padding-right: 1.1rem;
+}
+
+.distill-toc__title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 0.7rem;
+}
+
+.distill-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.distill-toc li[data-depth="3"] {
+  padding-left: 0.75rem;
+  font-size: 0.76rem;
+}
+
+.distill-toc a {
+  text-decoration: none;
+  color: var(--text-muted);
+  transition: color var(--ease);
+}
+
+.distill-toc a:hover {
+  color: var(--accent);
+}
+
+/* Prose body */
+.distill-prose {
+  grid-column: 2;
+  font-size: 1.03rem;
+  line-height: 1.78;
+  color: var(--text);
+  position: relative;
+}
+
+.distill-prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.distill-prose h2 {
+  font-size: 1.45rem;
+  margin-top: 2.6rem;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+}
+
+.distill-prose h3 {
+  font-size: 1.15rem;
+  margin-top: 1.9rem;
+  scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+}
+
+.distill-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: 3px;
+}
+
+.distill-prose a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+.distill-prose strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.distill-prose ul,
+.distill-prose ol {
+  padding-left: 1.35rem;
+}
+
+.distill-prose li + li {
+  margin-top: 0.4rem;
+}
+
+.distill-prose blockquote {
+  margin: 1.6rem 0;
+  padding: 0.85rem 1.2rem;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-subtle);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-style: italic;
+}
+
+.distill-prose :not(pre) > code {
+  font-size: 0.86em;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.1rem 0.35rem;
+  color: var(--text-strong);
+}
+
+/* Code block wrapper with copy button */
+.code-block-wrap {
+  position: relative;
+  margin: 1.5rem 0;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity var(--ease), color var(--ease), border-color var(--ease);
+}
+
+.code-copy-btn:hover {
+  opacity: 1;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.distill-prose img {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.distill-prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2.5rem 0;
+}
+
+.distill-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 1.5rem 0;
+}
+
+.distill-prose th,
+.distill-prose td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.distill-prose th {
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+}
+
+/* KaTeX math blocks */
+.distill-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1rem 1.2rem;
+  margin: 1.5rem 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* Right-margin Sidenote */
+.sidenote {
+  float: right;
+  clear: right;
+  width: 220px;
+  margin-right: calc(-220px - 2.5rem);
+  margin-top: 0.25rem;
+  margin-bottom: 1rem;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  border-left: 2px solid var(--border-strong);
+  padding-left: 0.85rem;
+}
+
+.sidenote__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+/* Appendix / Citation footer */
+.distill-appendix {
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+  padding: 2.75rem 0 3.5rem;
+}
+
+.distill-appendix__inner {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.distill-appendix h2 {
+  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.citation-box {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.citation-box__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.65rem;
+}
+
+/* Responsive fallback for sidenotes & TOC */
+@media (max-width: 1120px) {
+  .distill-shell {
+    grid-template-columns: minmax(0, 720px);
+    gap: 2rem 0;
+  }
+
+  .distill-toc {
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 0 0 1.25rem;
+  }
+
+  .distill-prose {
+    grid-column: 1;
+  }
+
+  .sidenote {
+    float: none;
+    width: auto;
+    margin: 1rem 0;
+    padding: 0.7rem 0.95rem;
+    background: var(--bg-subtle);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .distill-byline__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .distill-hero {
+    padding: 2.5rem 0 1.75rem;
+  }
+}

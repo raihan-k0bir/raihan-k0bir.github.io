@@ -1,0 +1,194 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  grouped?: boolean;
+}
+
+const { projects, grouped = false } = Astro.props;
+
+const groups: Array<{ key: CollectionEntry<'projects'>['data']['category']; label: string }> = [
+  { key: 'building', label: 'Building' },
+  { key: 'project', label: 'Projects' },
+  { key: 'experiment', label: 'Experiments & Notes' },
+];
+---
+
+{grouped ? (
+  <div class="paco-groups">
+    {groups.map(({ key, label }) => {
+      const items = projects.filter((p) => p.data.category === key);
+      if (items.length === 0) return null;
+      return (
+        <section class="paco-group">
+          <h2 class="paco-group__label">{label}</h2>
+          <div class="paco-grid">
+            {items.map((item) => {
+              const href = item.data.demo ?? item.data.repo ?? '#';
+              const external = href.startsWith('http');
+              return (
+                <article class="paco-item">
+                  <div class="paco-item__head">
+                    <a
+                      href={href}
+                      class="paco-link paco-item__title"
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                    >
+                      {item.data.title}
+                      {external && <Icon name="arrow-up-right" size={13} class="paco-arrow" />}
+                    </a>
+                    <span class="paco-item__year">{item.data.year}</span>
+                  </div>
+                  <p class="paco-item__summary">{item.data.summary}</p>
+                  <div class="paco-item__foot">
+                    <span class="paco-item__stack">{item.data.stack.join(' · ')}</span>
+                    {item.data.repo && item.data.demo && (
+                      <a
+                        href={item.data.repo}
+                        class="paco-item__repo"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        source ↗
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+) : (
+  <div class="paco-grid paco-grid--compact">
+    {projects.map((item) => {
+      const href = item.data.demo ?? item.data.repo ?? '#';
+      const external = href.startsWith('http');
+      return (
+        <article class="paco-item">
+          <div class="paco-item__head">
+            <a
+              href={href}
+              class="paco-link paco-item__title"
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
+            >
+              {item.data.title}
+              {external && <Icon name="arrow-up-right" size={13} class="paco-arrow" />}
+            </a>
+            <span class="paco-item__year">{item.data.year}</span>
+          </div>
+          <p class="paco-item__summary">{item.data.summary}</p>
+        </article>
+      );
+    })}
+  </div>
+)}
+
+<style>
+  .paco-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+
+  .paco-group__label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+
+  .paco-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.65rem 2.25rem;
+  }
+
+  .paco-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .paco-item__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .paco-item__title {
+    font-size: 0.98rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  :global(.paco-arrow) {
+    color: var(--text-faint);
+    transition: transform var(--ease), color var(--ease);
+  }
+
+  .paco-item__title:hover :global(.paco-arrow) {
+    color: var(--accent);
+    transform: translate(1px, -1px);
+  }
+
+  .paco-item__year {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .paco-item__summary {
+    font-size: 0.91rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .paco-item__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.15rem;
+  }
+
+  .paco-item__stack {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text-faint);
+  }
+
+  .paco-item__repo {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .paco-item__repo:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .paco-grid {
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+  }
+</style>

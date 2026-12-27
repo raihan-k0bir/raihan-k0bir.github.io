@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PublicationItem from '@/components/PublicationItem.astro';
+
+const publications = (await getCollection('publications')).sort((a, b) => {
+  if (b.data.year !== a.data.year) return b.data.year - a.data.year;
+  return a.data.title.localeCompare(b.data.title);
+});
+
+const publishedCount = publications.filter((p) => p.data.status === 'published').length;
+const reviewCount = publications.filter(
+  (p) => p.data.status === 'under-review' || p.data.status === 'preprint'
+).length;
+const progressCount = publications.filter((p) => p.data.status === 'in-progress').length;
+---
+
+<BaseLayout
+  title="Research & Publications"
+  description="Published papers, preprints under review, and upcoming research work with BibTeX and code links."
+>
+  <header class="page-header">
+    <div class="container">
+      <span class="page-header__eyebrow">Research Archive</span>
+      <h1>Publications <span class="serif-italic">&amp; upcoming work</span></h1>
+      <p class="page-header__lead">
+        Peer-reviewed papers, preprints currently under review, and active manuscripts in progress.
+        Use the buttons below each entry to expand abstracts or copy BibTeX citations.
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" role="tablist" aria-label="Filter publications">
+        <button type="button" class="filter-pill is-active" data-pub-filter="all">
+          All <span class="filter-pill__count">{publications.length}</span>
+        </button>
+        <button type="button" class="filter-pill" data-pub-filter="published">
+          Published <span class="filter-pill__count">{publishedCount}</span>
+        </button>
+        <button type="button" class="filter-pill" data-pub-filter="review">
+          Under Review &amp; Preprints <span class="filter-pill__count">{reviewCount}</span>
+        </button>
+        <button type="button" class="filter-pill" data-pub-filter="in-progress">
+          In Progress <span class="filter-pill__count">{progressCount}</span>
+        </button>
+      </div>
+
+      <div id="publications-list">
+        {publications.map((entry) => (
+          <PublicationItem entry={entry} />
+        ))}
+      </div>
+
+      <p class="empty-state" id="pub-empty" hidden>No publications match this filter yet.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pub-filter]'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-pub-status]'));
+  const empty = document.getElementById('pub-empty');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.pubFilter ?? 'all';
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+      let visible = 0;
+      items.forEach((el) => {
+        const st = el.dataset.pubStatus ?? '';
+        const show =
+          filter === 'all' ||
+          (filter === 'review' && (st === 'under-review' || st === 'preprint')) ||
+          st === filter;
+        el.hidden = !show;
+        if (show) visible++;
+      });
+
+      if (empty) empty.hidden = visible > 0;
+    });
+  });
+</script>

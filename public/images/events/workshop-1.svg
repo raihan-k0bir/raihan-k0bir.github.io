@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Algorithms and Discrete Math Workshop">
+  <rect width="800" height="500" fill="#0e2431" />
+  <g stroke="#294e63" stroke-width="1">
+    <line x1="0" y1="100" x2="800" y2="100" />
+    <line x1="0" y1="200" x2="800" y2="200" />
+    <line x1="0" y1="300" x2="800" y2="300" />
+    <line x1="0" y1="400" x2="800" y2="400" />
+    <line x1="160" y1="0" x2="160" y2="500" />
+    <line x1="320" y1="0" x2="320" y2="500" />
+    <line x1="480" y1="0" x2="480" y2="500" />
+    <line x1="640" y1="0" x2="640" y2="500" />
+  </g>
+  <g fill="none" stroke="#4db8d9" stroke-width="2">
+    <rect x="140" y="130" width="120" height="72" rx="6" />
+    <rect x="340" y="130" width="120" height="72" rx="6" />
+    <rect x="540" y="130" width="120" height="72" rx="6" />
+    <rect x="240" y="268" width="120" height="72" rx="6" stroke="#89a8e0" />
+    <rect x="440" y="268" width="120" height="72" rx="6" stroke="#89a8e0" />
+  </g>
+  <g stroke="#8fd3ea" stroke-width="1.5" opacity="0.65">
+    <line x1="200" y1="202" x2="290" y2="268" />
+    <line x1="400" y1="202" x2="310" y2="268" />
+    <line x1="400" y1="202" x2="490" y2="268" />
+    <line x1="600" y1="202" x2="510" y2="268" />
+  </g>
+  <text x="200" y="172" text-anchor="middle" font-family="monospace" font-size="14" fill="#e5f2f7">T(n/2)</text>
+  <text x="400" y="172" text-anchor="middle" font-family="monospace" font-size="14" fill="#e5f2f7">T(n/2)</text>
+  <text x="600" y="172" text-anchor="middle" font-family="monospace" font-size="14" fill="#e5f2f7">O(n)</text>
+  <text x="300" y="310" text-anchor="middle" font-family="monospace" font-size="14" fill="#c7d9f7">Merge</text>
+  <text x="500" y="310" text-anchor="middle" font-family="monospace" font-size="14" fill="#c7d9f7">Invariant</text>
+  <text x="52" y="438" font-family="monospace" font-size="14" fill="#9eb6c7" letter-spacing="2">HANDS-ON WORKSHOP · PLACEHOLDER</text>
+  <text x="52" y="410" font-family="Georgia, serif" font-style="italic" font-size="27" fill="#ffffff">Algorithms &amp; Proof Writing Workshop</text>
+</svg>

@@ -1,0 +1,97 @@
+---
+title: "A Visual Intuition for Spectral Graph Partitioning"
+description: "Why the second-smallest eigenvector of the graph Laplacian splits networks along their quietest seams—explained with Rayleigh quotients, margin notes, and runnable Python."
+date: 2026-11-12
+tags: ["graph-theory", "linear-algebra", "algorithms", "math"]
+author: "Raihan Kabir"
+affiliation: "CS & Math Lecturer · MSc Candidate"
+readingTime: "7 min read"
+featured: true
+citation: |-
+  @article{kabir2026spectral,
+    author  = {Kabir, Raihan},
+    title   = {A Visual Intuition for Spectral Graph Partitioning},
+    journal = {raihan-k0bir.me/blog},
+    year    = {2026},
+    url     = {https://raihan-k0bir.me/blog/spectral-graph-intuition/}
+  }
+---
+import Sidenote from '../../components/Sidenote.astro';
+
+When you look at a drawing of a social or citation network, communities jump out instantly: tight clusters bridged by a handful of fragile edges. Turning that visual intuition into a polynomial-time algorithm is one of the cleanest bridges between **discrete mathematics** and **continuous linear algebra**.
+
+<Sidenote label="Note 1">
+  This essay mirrors the lecture notes I hand out in my undergraduate algorithms and discrete math seminars under <a href="/~rkr">/~rkr</a>.
+</Sidenote>
+
+## From Discrete Cuts to Quadratic Forms
+
+Let $G = (V, E)$ be an undirected, unweighted graph with $n = |V|$ vertices. Assign every vertex $i \in V$ a label $x_i \in \{-1, +1\}$ indicating which side of a partition it belongs to. An edge $(i, j) \in E$ is *cut* precisely when $x_i \neq x_j$, so $(x_i - x_j)^2 = 4$ on cut edges and $0$ otherwise.
+
+Summing over all edges gives the **unnormalized graph Laplacian** $L = D - A$, where $D$ is the diagonal degree matrix and $A$ is the adjacency matrix:
+
+$$
+x^\top L x = \sum_{(i,j) \in E} (x_i - x_j)^2 \ge 0.
+$$
+
+<Sidenote label="PSD Property">
+  Because $x^\top L x$ is a sum of squares, $L$ is symmetric positive semi-definite. All eigenvalues satisfy $0 = \lambda_1 \le \lambda_2 \le \dots \le \lambda_n$.
+</Sidenote>
+
+## Relaxing the Integer Constraint
+
+Minimizing the discrete cut size with balanced halves is NP-hard in general. Instead, spectral clustering relaxes $x_i \in \{-1, +1\}$ to real values $x \in \mathbb{R}^n$ while requiring two constraints:
+
+1. **Non-triviality:** $\|x\|_2^2 = x^\top x = 1$ so the solution cannot collapse to zero.
+2. **Orthogonality to the constant vector:** $x^\top \mathbf{1} = 0$, ensuring the coordinates balance around zero.
+
+By the Courant–Fischer theorem, the solution to this relaxed program is the eigenvector $v_2$ associated with the second-smallest eigenvalue $\lambda_2$ (the **Fiedler value**, or algebraic connectivity):
+
+$$
+\lambda_2 = \min_{\substack{x \perp \mathbf{1} \\ x \neq 0}} \frac{x^\top L x}{x^\top x}.
+$$
+
+> Think of each edge as a spring pulling neighboring vertices together. The vector $v_2$ finds the lowest-energy vibration mode that refuses to move the entire graph in lockstep.
+
+## Computing the Fiedler Vector in Python
+
+With `numpy`, inspecting the spectrum of a small two-cluster barbell graph takes only a few lines:
+
+```python
+import numpy as np
+
+def laplacian(adj: np.ndarray) -> np.ndarray:
+    degrees = np.diag(adj.sum(axis=1))
+    return degrees - adj
+
+# Two triangles linked by a single bridge edge (2, 3)
+A = np.array([
+    [0, 1, 1, 0, 0, 0],
+    [1, 0, 1, 0, 0, 0],
+    [1, 1, 0, 1, 0, 0],
+    [0, 0, 1, 0, 1, 1],
+    [0, 0, 0, 1, 0, 1],
+    [0, 0, 0, 1, 1, 0],
+], dtype=float)
+
+eigvals, eigvecs = np.linalg.eigh(laplacian(A))
+fiedler = eigvecs[:, 1]
+print(f"lambda_2 = {eigvals[1]:.4f}")
+print("Partition:", np.where(fiedler >= 0, "+", "-"))
+```
+
+Because `np.linalg.eigh` exploits symmetry, eigenvalues are returned in ascending order, and the sign of `fiedler` cleanly separates `{0, 1, 2}` from `{3, 4, 5}` right across the single bridge edge.
+
+<Sidenote label="Caveat">
+  In weighted or power-law graphs, unnormalized $L$ can isolate a single low-degree vertex. Using the normalized Laplacian $L_{\mathrm{sym}} = D^{-1/2} L D^{-1/2}$ balances cut cost by cluster volume (RatioCut → NCut).
+</Sidenote>
+
+## Where to Go Next
+
+From here, **Cheeger's inequality** turns this geometric intuition into a quantitative guarantee relating $\lambda_2$ to the graph's conductance $\phi(G)$:
+
+$$
+\frac{\lambda_2}{2} \le \phi(G) \le \sqrt{2 \lambda_2}.
+$$
+
+In upcoming posts, I will walk through normalized cuts, random-walk Laplacians, and how these operators generalize naturally into modern graph neural networks.

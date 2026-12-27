@@ -1,0 +1,323 @@
+---
+import { siteConfig } from '@/data/site';
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header">
+  <div class="container-wide site-header__inner">
+    <a href="/" class="site-brand">
+      <span class="site-brand__name">{siteConfig.name}</span>
+      <span class="site-brand__tilde">{siteConfig.shortHandle}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      {siteConfig.navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={['site-nav__link', { 'is-active': isActive(item.href) }]}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="site-actions">
+      <button
+        type="button"
+        class="search-trigger"
+        data-open-search
+        aria-label="Open global search (Cmd+K)"
+      >
+        <Icon name="search" size={14} />
+        <span class="search-trigger__label">Search</span>
+        <kbd class="search-trigger__kbd">⌘K</kbd>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        data-theme-toggle
+        aria-label="Toggle color theme"
+        title="Toggle light/dark mode"
+      >
+        <span class="theme-icon-light"><Icon name="moon" size={16} /></span>
+        <span class="theme-icon-dark"><Icon name="sun" size={16} /></span>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn mobile-menu-btn"
+        data-mobile-menu-btn
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+      >
+        <span class="menu-icon-open"><Icon name="menu" size={18} /></span>
+        <span class="menu-icon-close"><Icon name="x" size={18} /></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" data-mobile-nav hidden>
+    <div class="container mobile-nav__inner">
+      {siteConfig.navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={['mobile-nav__link', { 'is-active': isActive(item.href) }]}
+        >
+          {item.label}
+        </a>
+      ))}
+      <button type="button" class="mobile-nav__search" data-open-search>
+        <Icon name="search" size={15} />
+        <span>Search all content…</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-header__inner {
+    height: var(--nav-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .site-brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .site-brand__name {
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--text-strong);
+    letter-spacing: -0.02em;
+  }
+
+  .site-brand__tilde {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.08rem 0.35rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .site-nav__link {
+    font-size: 0.87rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 0.36rem 0.62rem;
+    border-radius: var(--radius-sm);
+    transition: color var(--ease), background-color var(--ease);
+    white-space: nowrap;
+  }
+
+  .site-nav__link:hover {
+    color: var(--text-strong);
+    background: var(--bg-subtle);
+  }
+
+  .site-nav__link.is-active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .site-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 32px;
+    padding: 0 0.55rem 0 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color var(--ease), color var(--ease), background-color var(--ease);
+  }
+
+  .search-trigger:hover {
+    border-color: var(--border-strong);
+    color: var(--text-strong);
+    background: var(--bg-elevated);
+  }
+
+  .search-trigger__kbd {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 0.08rem 0.32rem;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text-faint);
+    line-height: 1.2;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color var(--ease), color var(--ease), background-color var(--ease);
+  }
+
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--accent);
+    background: var(--bg-subtle);
+  }
+
+  .theme-icon-dark {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-icon-light {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-icon-dark {
+    display: inline-flex;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+  }
+
+  .menu-icon-close {
+    display: none;
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .menu-icon-open {
+    display: none;
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .menu-icon-close {
+    display: inline-flex;
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .mobile-nav__inner {
+    padding: 0.85rem 1.25rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .mobile-nav__link {
+    text-decoration: none;
+    padding: 0.52rem 0.65rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .mobile-nav__link.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .mobile-nav__search {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.58rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .site-nav {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+
+    .search-trigger__label,
+    .search-trigger__kbd {
+      display: none;
+    }
+
+    .search-trigger {
+      padding: 0;
+      width: 32px;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  toggleBtn?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+  });
+
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-btn]');
+  const mobileNav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  menuBtn?.addEventListener('click', () => {
+    const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+    menuBtn.setAttribute('aria-expanded', String(!expanded));
+    if (mobileNav) mobileNav.hidden = expanded;
+  });
+</script>

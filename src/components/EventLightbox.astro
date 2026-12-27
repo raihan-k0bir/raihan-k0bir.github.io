@@ -1,0 +1,214 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div
+  class="lightbox"
+  id="event-lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Event photo viewer"
+  hidden
+>
+  <div class="lightbox__backdrop" data-lightbox-close></div>
+
+  <div class="lightbox__frame">
+    <div class="lightbox__top">
+      <span class="lightbox__counter" id="lightbox-counter">1 / 1</span>
+      <button type="button" class="lightbox__btn" data-lightbox-close aria-label="Close photo viewer">
+        <Icon name="x" size={18} />
+      </button>
+    </div>
+
+    <div class="lightbox__stage">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous photo">
+        <Icon name="chevron-left" size={22} />
+      </button>
+      <img id="lightbox-img" src="" alt="" />
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next photo">
+        <Icon name="chevron-right" size={22} />
+      </button>
+    </div>
+
+    <p class="lightbox__caption" id="lightbox-caption"></p>
+  </div>
+</div>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lightbox__backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 18, 25, 0.86);
+    backdrop-filter: blur(6px);
+  }
+
+  .lightbox__frame {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .lightbox__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #dce9f1;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .lightbox__btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .lightbox__btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .lightbox__stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0c1821;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    min-height: 260px;
+  }
+
+  .lightbox__stage img {
+    max-height: 70vh;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .lightbox__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(12, 24, 33, 0.72);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .lightbox__nav:hover {
+    background: rgba(14, 107, 138, 0.85);
+  }
+
+  .lightbox__nav--prev {
+    left: 0.75rem;
+  }
+
+  .lightbox__nav--next {
+    right: 0.75rem;
+  }
+
+  .lightbox__caption {
+    text-align: center;
+    color: #d6e6f0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  interface Photo {
+    src: string;
+    caption: string;
+  }
+
+  const lightbox = document.getElementById('event-lightbox');
+  const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const captionEl = document.getElementById('lightbox-caption');
+  const counterEl = document.getElementById('lightbox-counter');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+
+  let gallery: Photo[] = [];
+  let current = 0;
+
+  function showSlide(index: number) {
+    if (!imgEl || !captionEl || !counterEl || gallery.length === 0) return;
+    current = (index + gallery.length) % gallery.length;
+    const photo = gallery[current];
+    imgEl.src = photo.src;
+    imgEl.alt = photo.caption || 'Event photo';
+    captionEl.textContent = photo.caption;
+    counterEl.textContent = `${current + 1} / ${gallery.length}`;
+    if (prevBtn) (prevBtn as HTMLButtonElement).style.display = gallery.length > 1 ? 'inline-flex' : 'none';
+    if (nextBtn) (nextBtn as HTMLButtonElement).style.display = gallery.length > 1 ? 'inline-flex' : 'none';
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-lightbox-group]');
+    if (!trigger || !lightbox) return;
+    const groupId = trigger.dataset.lightboxGroup ?? '';
+    const startIdx = Number(trigger.dataset.lightboxIndex ?? '0');
+    const items = Array.from(
+      document.querySelectorAll<HTMLElement>(`[data-lightbox-group="${CSS.escape(groupId)}"]`)
+    );
+    gallery = items.map((el) => ({
+      src: el.dataset.photoSrc ?? '',
+      caption: el.dataset.photoCaption ?? '',
+    }));
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    showSlide(startIdx);
+  });
+
+  document.querySelectorAll('[data-lightbox-close]').forEach((el) => {
+    el.addEventListener('click', closeLightbox);
+  });
+
+  prevBtn?.addEventListener('click', () => showSlide(current - 1));
+  nextBtn?.addEventListener('click', () => showSlide(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showSlide(current - 1);
+    if (e.key === 'ArrowRight') showSlide(current + 1);
+  });
+</script>
