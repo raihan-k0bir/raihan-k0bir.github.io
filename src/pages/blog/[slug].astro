@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Sidenote from '@/components/Sidenote.astro';
 import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
 import '@/styles/distill.css';
 
 export async function getStaticPaths() {
@@ -38,7 +39,7 @@ const defaultCitation =
   <article>
     <header class="distill-hero">
       <div class="distill-hero__inner">
-        <a href="/blog" class="distill-back">
+        <a href={withBase('/blog')} class="distill-back">
           <Icon name="arrow-left" size={14} />
           All articles
         </a>

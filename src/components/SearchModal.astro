@@ -1,10 +1,12 @@
 ---
 import Icon from './Icon.astro';
+import { withBase } from '@/utils/url';
 ---
 
 <div
   class="search-modal"
   id="global-search-modal"
+  data-index-url={withBase('/search-index.json')}
   role="dialog"
   aria-modal="true"
   aria-label="Global search"
@@ -295,7 +297,7 @@ import Icon from './Icon.astro';
   async function ensureIndex(): Promise<SearchItem[]> {
     if (indexData) return indexData;
     try {
-      const res = await fetch('/search-index.json');
+      const res = await fetch(modal?.dataset.indexUrl || '/search-index.json');
       indexData = await res.json();
     } catch {
       indexData = [];

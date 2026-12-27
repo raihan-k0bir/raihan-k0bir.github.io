@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
 import { siteConfig } from '@/data/site';
+import { withBase } from '@/utils/url';
 
 const [publications, courses, milestones] = await Promise.all([
   getCollection('publications'),
@@ -84,7 +85,7 @@ const awards = milestones
             <span class="cv-row__period">{course.data.term}</span>
             <div>
               <strong>
-                <a href={`/~rkr/${course.id}`} class="paco-link">
+                <a href={withBase(`/~rkr/${course.id}`)} class="paco-link">
                   {course.data.code}: {course.data.title}
                 </a>
               </strong>

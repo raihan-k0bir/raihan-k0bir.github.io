@@ -4,8 +4,15 @@ import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
+const site = process.env.SITE_ORIGIN || 'https://raihan-k0bir.me';
+const base = process.env.SITE_BASE || '/';
+
 export default defineConfig({
-  site: 'https://raihan-k0bir.me',
+  site,
+  base,
+  build: {
+    assets: 'assets',
+  },
   integrations: [mdx(), sitemap()],
   markdown: {
     remarkPlugins: [remarkMath],

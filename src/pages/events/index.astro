@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import EventLightbox from '@/components/EventLightbox.astro';
 import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
 
 const events = (await getCollection('events')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -76,11 +77,11 @@ function formatDate(d: Date): string {
                     class="gallery-tile"
                     data-lightbox-group={ev.id}
                     data-lightbox-index={idx}
-                    data-photo-src={photo.src}
+                    data-photo-src={withBase(photo.src)}
                     data-photo-caption={photo.caption || ev.data.title}
                     aria-label={`Open photo ${idx + 1} for ${ev.data.title}`}
                   >
-                    <img src={photo.src} alt={photo.caption || ev.data.title} loading="lazy" />
+                    <img src={withBase(photo.src)} alt={photo.caption || ev.data.title} loading="lazy" />
                     {photo.caption && <span class="gallery-tile__caption">{photo.caption}</span>}
                   </button>
                 ))}

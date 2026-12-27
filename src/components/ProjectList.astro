@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
+import { withBase } from '@/utils/url';
 
 interface Props {
   projects: CollectionEntry<'projects'>[];
@@ -26,8 +27,9 @@ const groups: Array<{ key: CollectionEntry<'projects'>['data']['category']; labe
           <h2 class="paco-group__label">{label}</h2>
           <div class="paco-grid">
             {items.map((item) => {
-              const href = item.data.demo ?? item.data.repo ?? '#';
-              const external = href.startsWith('http');
+              const rawHref = item.data.demo ?? item.data.repo ?? '#';
+              const external = rawHref.startsWith('http');
+              const href = withBase(rawHref);
               return (
                 <article class="paco-item">
                   <div class="paco-item__head">
@@ -47,7 +49,7 @@ const groups: Array<{ key: CollectionEntry<'projects'>['data']['category']; labe
                     <span class="paco-item__stack">{item.data.stack.join(' · ')}</span>
                     {item.data.repo && item.data.demo && (
                       <a
-                        href={item.data.repo}
+                        href={withBase(item.data.repo)}
                         class="paco-item__repo"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -67,8 +69,9 @@ const groups: Array<{ key: CollectionEntry<'projects'>['data']['category']; labe
 ) : (
   <div class="paco-grid paco-grid--compact">
     {projects.map((item) => {
-      const href = item.data.demo ?? item.data.repo ?? '#';
-      const external = href.startsWith('http');
+      const rawHref = item.data.demo ?? item.data.repo ?? '#';
+      const external = rawHref.startsWith('http');
+      const href = withBase(rawHref);
       return (
         <article class="paco-item">
           <div class="paco-item__head">

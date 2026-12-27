@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
 import { siteConfig } from '@/data/site';
+import { withBase } from '@/utils/url';
 import '@/styles/courseware.css';
 
 const courses = await getCollection('courses');
@@ -18,7 +19,7 @@ const pastCourses = courses.filter((c) => c.data.status === 'past');
   <header class="ocw-banner">
     <div class="container">
       <div class="ocw-breadcrumb">
-        <a href="/">raihan-k0bir.me</a>
+        <a href={withBase('/')}>raihan-k0bir.me</a>
         <span>/</span>
         <span>~rkr</span>
       </div>
@@ -58,7 +59,7 @@ const pastCourses = courses.filter((c) => c.data.status === 'past');
       {currentCourses.length > 0 ? (
         <div class="ocw-index-grid">
           {currentCourses.map((course) => (
-            <a href={`/~rkr/${course.id}`} class="ocw-index-card">
+            <a href={withBase(`/~rkr/${course.id}`)} class="ocw-index-card">
               <div class="ocw-index-card__top">
                 <span class="ocw-index-card__code">{course.data.code}</span>
                 <span class="ocw-index-card__term">{course.data.term}</span>
@@ -88,7 +89,7 @@ const pastCourses = courses.filter((c) => c.data.status === 'past');
         </div>
         <div class="ocw-index-grid">
           {upcomingCourses.map((course) => (
-            <a href={`/~rkr/${course.id}`} class="ocw-index-card">
+            <a href={withBase(`/~rkr/${course.id}`)} class="ocw-index-card">
               <div class="ocw-index-card__top">
                 <span class="ocw-index-card__code">{course.data.code}</span>
                 <span class="ocw-index-card__term">{course.data.term}</span>
@@ -127,14 +128,14 @@ const pastCourses = courses.filter((c) => c.data.status === 'past');
                     <strong>{course.data.code}</strong>
                   </td>
                   <td>
-                    <a href={`/~rkr/${course.id}`} class="paco-link ocw-table__topic">
+                    <a href={withBase(`/~rkr/${course.id}`)} class="paco-link ocw-table__topic">
                       {course.data.title}
                     </a>
                   </td>
                   <td class="ocw-table__week">{course.data.term}</td>
                   <td class="ocw-table__reading">{course.data.level}</td>
                   <td>
-                    <a href={`/~rkr/${course.id}`} class="btn-chip">View archive</a>
+                    <a href={withBase(`/~rkr/${course.id}`)} class="btn-chip">View archive</a>
                   </td>
                 </tr>
               ))}

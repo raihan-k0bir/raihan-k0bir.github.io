@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/utils/url';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -53,7 +54,7 @@ function formatDate(d: Date): string {
               {post.data.featured && <span class="badge badge--award">Featured</span>}
             </div>
             <h2 class="blog-card__title">
-              <a href={`/blog/${post.id}`}>{post.data.title}</a>
+              <a href={withBase(`/blog/${post.id}`)}>{post.data.title}</a>
             </h2>
             <p class="blog-card__desc">{post.data.description}</p>
             <div class="blog-card__tags">

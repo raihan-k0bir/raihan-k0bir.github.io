@@ -5,6 +5,7 @@ import PublicationItem from '@/components/PublicationItem.astro';
 import ProjectList from '@/components/ProjectList.astro';
 import Icon from '@/components/Icon.astro';
 import { siteConfig } from '@/data/site';
+import { withBase } from '@/utils/url';
 
 const [milestones, publications, projects, courses, blogs] = await Promise.all([
   getCollection('milestones'),
@@ -66,11 +67,11 @@ function formatShortDate(d: Date): string {
         </div>
 
         <div class="hero__actions">
-          <a href="/~rkr" class="btn-primary">
+          <a href={withBase('/~rkr')} class="btn-primary">
             <Icon name="book" size={15} />
             Teaching Portal (~rkr)
           </a>
-          <a href="/research" class="btn-outline">Publications</a>
+          <a href={withBase('/research')} class="btn-outline">Publications</a>
           <a href={siteConfig.github} class="btn-outline" target="_blank" rel="noopener noreferrer">
             <Icon name="github" size={15} />
             GitHub
@@ -85,7 +86,7 @@ function formatShortDate(d: Date): string {
       <aside class="hero__profile">
         <div class="portrait-card">
           <img
-            src={siteConfig.avatar}
+            src={withBase(siteConfig.avatar)}
             alt={`Portrait of ${siteConfig.name}`}
             class="portrait-card__img"
             width="210"
@@ -99,7 +100,7 @@ function formatShortDate(d: Date): string {
               <span>·</span>
               <a href={siteConfig.orcid} target="_blank" rel="noopener noreferrer">ORCID</a>
               <span>·</span>
-              <a href="/cv">CV</a>
+              <a href={withBase('/cv')}>CV</a>
             </div>
           </div>
         </div>
@@ -112,7 +113,7 @@ function formatShortDate(d: Date): string {
     <div class="container">
       <div class="section-heading">
         <h2>News &amp; Milestones</h2>
-        <a href="/milestones" class="section-heading__more">
+        <a href={withBase('/milestones')} class="section-heading__more">
           All updates <Icon name="arrow-right" size={14} />
         </a>
       </div>
@@ -128,7 +129,7 @@ function formatShortDate(d: Date): string {
                 {item.data.category}
               </span>
               {item.data.link ? (
-                <a href={item.data.link} class="paco-link news-item__title">{item.data.title}</a>
+                <a href={withBase(item.data.link)} class="paco-link news-item__title">{item.data.title}</a>
               ) : (
                 <strong class="news-item__title">{item.data.title}</strong>
               )}
@@ -145,7 +146,7 @@ function formatShortDate(d: Date): string {
     <div class="container">
       <div class="section-heading">
         <h2>Selected Publications</h2>
-        <a href="/research" class="section-heading__more">
+        <a href={withBase('/research')} class="section-heading__more">
           Full list &amp; upcoming <Icon name="arrow-right" size={14} />
         </a>
       </div>
@@ -163,14 +164,14 @@ function formatShortDate(d: Date): string {
     <div class="container">
       <div class="section-heading">
         <h2>Current Teaching <span class="mono handle-inline">/~rkr</span></h2>
-        <a href="/~rkr" class="section-heading__more">
+        <a href={withBase('/~rkr')} class="section-heading__more">
           Open courseware portal <Icon name="arrow-right" size={14} />
         </a>
       </div>
 
       <div class="course-grid">
         {currentCourses.map((course) => (
-          <a href={`/~rkr/${course.id}`} class="course-card">
+          <a href={withBase(`/~rkr/${course.id}`)} class="course-card">
             <div class="course-card__top">
               <span class="course-card__code">{course.data.code}</span>
               <span class="course-card__term">{course.data.term}</span>
@@ -189,7 +190,7 @@ function formatShortDate(d: Date): string {
     <div class="container">
       <div class="section-heading">
         <h2>Building &amp; Projects</h2>
-        <a href="/projects" class="section-heading__more">
+        <a href={withBase('/projects')} class="section-heading__more">
           View all projects <Icon name="arrow-right" size={14} />
         </a>
       </div>
@@ -203,14 +204,14 @@ function formatShortDate(d: Date): string {
     <div class="container">
       <div class="section-heading">
         <h2>Latest Writing</h2>
-        <a href="/blog" class="section-heading__more">
+        <a href={withBase('/blog')} class="section-heading__more">
           Read the blog <Icon name="arrow-right" size={14} />
         </a>
       </div>
 
       <div class="writing-list">
         {latestPosts.map((post) => (
-          <a href={`/blog/${post.id}`} class="writing-row">
+          <a href={withBase(`/blog/${post.id}`)} class="writing-row">
             <div class="writing-row__main">
               <h3 class="writing-row__title">{post.data.title}</h3>
               <p class="writing-row__desc">{post.data.description}</p>

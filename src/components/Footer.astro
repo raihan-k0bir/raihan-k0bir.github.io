@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '@/data/site';
+import { withBase } from '@/utils/url';
 const year = new Date().getFullYear();
 ---
 
@@ -12,10 +13,10 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="site-footer__links">
-      <a href="/~rkr">/~rkr Teaching</a>
-      <a href="/research">Research</a>
-      <a href="/blog">Blog</a>
-      <a href="/admin">Admin CMS</a>
+      <a href={withBase('/~rkr')}>/~rkr Teaching</a>
+      <a href={withBase('/research')}>Research</a>
+      <a href={withBase('/blog')}>Blog</a>
+      <a href={withBase('/admin/')}>Admin CMS</a>
       <a href={siteConfig.github} target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href={`mailto:${siteConfig.email}`}>Email</a>
     </div>

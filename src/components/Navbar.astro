@@ -1,18 +1,23 @@
 ---
 import { siteConfig } from '@/data/site';
+import { withBase } from '@/utils/url';
 import Icon from './Icon.astro';
 
-const pathname = Astro.url.pathname;
+const normalizePath = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
+const pathname = normalizePath(Astro.url.pathname);
+const homeHref = withBase('/');
 
 function isActive(href: string): boolean {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const target = normalizePath(withBase(href));
+  const home = normalizePath(homeHref);
+  if (target === home) return pathname === home;
+  return pathname === target || pathname.startsWith(`${target}/`);
 }
 ---
 
 <header class="site-header">
   <div class="container-wide site-header__inner">
-    <a href="/" class="site-brand">
+    <a href={homeHref} class="site-brand">
       <span class="site-brand__name">{siteConfig.name}</span>
       <span class="site-brand__tilde">{siteConfig.shortHandle}</span>
     </a>
@@ -20,7 +25,7 @@ function isActive(href: string): boolean {
     <nav class="site-nav" aria-label="Primary navigation">
       {siteConfig.navItems.map((item) => (
         <a
-          href={item.href}
+          href={withBase(item.href)}
           class:list={['site-nav__link', { 'is-active': isActive(item.href) }]}
           aria-current={isActive(item.href) ? 'page' : undefined}
         >
@@ -69,7 +74,7 @@ function isActive(href: string): boolean {
     <div class="container mobile-nav__inner">
       {siteConfig.navItems.map((item) => (
         <a
-          href={item.href}
+          href={withBase(item.href)}
           class:list={['mobile-nav__link', { 'is-active': isActive(item.href) }]}
         >
           {item.label}

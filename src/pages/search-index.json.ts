@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { withBase } from '@/utils/url';
 
 export const GET: APIRoute = async () => {
   const [blogs, publications, projects, events, milestones, courses] = await Promise.all([
@@ -25,7 +26,7 @@ export const GET: APIRoute = async () => {
     ...blogs.map((post) => ({
       title: post.data.title,
       subtitle: post.data.description,
-      url: `/blog/${post.id}`,
+      url: withBase(`/blog/${post.id}`),
       type: 'blog' as const,
       date: post.data.date.toISOString(),
       meta: post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
@@ -35,7 +36,7 @@ export const GET: APIRoute = async () => {
     ...publications.map((pub) => ({
       title: pub.data.title,
       subtitle: `${pub.data.authors.join(', ')} — ${pub.data.venue}`,
-      url: '/research',
+      url: withBase('/research'),
       type: 'publication' as const,
       date: String(pub.data.year),
       meta: pub.data.venueShort ?? String(pub.data.year),
@@ -45,7 +46,7 @@ export const GET: APIRoute = async () => {
     ...projects.map((proj) => ({
       title: proj.data.title,
       subtitle: proj.data.summary,
-      url: '/projects',
+      url: withBase('/projects'),
       type: 'project' as const,
       date: proj.data.year,
       meta: `${proj.data.category} · ${proj.data.year}`,
@@ -55,7 +56,7 @@ export const GET: APIRoute = async () => {
     ...courses.map((course) => ({
       title: `${course.data.code}: ${course.data.title}`,
       subtitle: course.data.summary,
-      url: `/~rkr/${course.id}`,
+      url: withBase(`/~rkr/${course.id}`),
       type: 'course' as const,
       date: course.data.term,
       meta: `~rkr · ${course.data.term}`,
@@ -65,7 +66,7 @@ export const GET: APIRoute = async () => {
     ...events.map((ev) => ({
       title: ev.data.title,
       subtitle: `${ev.data.location} — ${ev.data.description}`,
-      url: '/events',
+      url: withBase('/events'),
       type: 'event' as const,
       date: ev.data.date.toISOString(),
       meta: `${ev.data.category} · ${ev.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`,
@@ -75,7 +76,7 @@ export const GET: APIRoute = async () => {
     ...milestones.map((ms) => ({
       title: ms.data.title,
       subtitle: ms.data.summary,
-      url: ms.data.link ?? '/milestones',
+      url: withBase(ms.data.link ?? '/milestones'),
       type: 'milestone' as const,
       date: ms.data.date.toISOString(),
       meta: `${ms.data.category} · ${ms.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`,

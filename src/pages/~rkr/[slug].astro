@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
 import { siteConfig } from '@/data/site';
+import { withBase } from '@/utils/url';
 import '@/styles/courseware.css';
 
 export async function getStaticPaths() {
@@ -22,9 +23,9 @@ const { Content } = await render(course);
   <header class="ocw-banner">
     <div class="container-wide">
       <div class="ocw-breadcrumb">
-        <a href="/">raihan-k0bir.me</a>
+        <a href={withBase('/')}>raihan-k0bir.me</a>
         <span>/</span>
-        <a href="/~rkr">~rkr</a>
+        <a href={withBase('/~rkr')}>~rkr</a>
         <span>/</span>
         <span>{c.code}</span>
       </div>
@@ -75,7 +76,7 @@ const { Content } = await render(course);
         {c.resources.length > 0 && (
           <li><a href="#resources">Textbooks &amp; Resources</a></li>
         )}
-        <li><a href="/~rkr">← All ~rkr Courses</a></li>
+        <li><a href={withBase('/~rkr')}>← All ~rkr Courses</a></li>
       </ul>
 
       <div class="ocw-sidebar__office">
@@ -168,13 +169,13 @@ const { Content } = await render(course);
                     <td>
                       <div class="ocw-materials">
                         {lec.slides && (
-                          <a href={lec.slides} class="btn-chip">Slides</a>
+                          <a href={withBase(lec.slides)} class="btn-chip">Slides</a>
                         )}
                         {lec.notes && (
-                          <a href={lec.notes} class="btn-chip">Notes</a>
+                          <a href={withBase(lec.notes)} class="btn-chip">Notes</a>
                         )}
                         {lec.code && (
-                          <a href={lec.code} class="btn-chip" target="_blank" rel="noopener noreferrer">
+                          <a href={withBase(lec.code)} class="btn-chip" target="_blank" rel="noopener noreferrer">
                             Code
                           </a>
                         )}
@@ -210,10 +211,10 @@ const { Content } = await render(course);
                     <td>
                       <div class="ocw-materials">
                         {asgn.link && (
-                          <a href={asgn.link} class="btn-chip">Handout</a>
+                          <a href={withBase(asgn.link)} class="btn-chip">Handout</a>
                         )}
                         {asgn.solutions && (
-                          <a href={asgn.solutions} class="btn-chip">Solutions</a>
+                          <a href={withBase(asgn.solutions)} class="btn-chip">Solutions</a>
                         )}
                       </div>
                     </td>
@@ -231,7 +232,7 @@ const { Content } = await render(course);
           <div class="ocw-resources-grid">
             {c.resources.map((res) => (
               <a
-                href={res.url}
+                href={withBase(res.url)}
                 class="ocw-resource-card"
                 target={res.url.startsWith('http') ? '_blank' : undefined}
                 rel={res.url.startsWith('http') ? 'noopener noreferrer' : undefined}
