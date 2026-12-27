@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build & framework outputs
+dist/
+.astro/
+.next/
+out/
+.cache/
+.vite/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor settings
+.vscode/*
+!.vscode/extensions.json
+.idea/
